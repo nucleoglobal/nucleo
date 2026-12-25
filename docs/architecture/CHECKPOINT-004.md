@@ -1,0 +1,3 @@
+# Checkpoint 004 — primeira interface pública
+O usuário informou PASS no teste real da migração 0003: rascunho privado, separação imóvel/oferta, aprovação de preço, histórico e isolamento.
+A primeira interface pública utiliza dados locais fictícios identificados, pesquisa determinística por critérios, modalidade compra/locação, tema claro/escuro e reconhecimento de voz opcional do navegador (dependente de permissão e disponibilidade; não é integração da IA Núcleo). Não conecta banco/IA reais, não publica imóveis ou solicita contatos. A marca visual é provisória. Imagens reais autorizadas e galeria virão depois; cartões possuem placeholders abstratos explícitos.
