@@ -61,7 +61,7 @@ validade). O destinatário confirma o e-mail, conclui o perfil e aceita em
 ao destinatário que deve acessar a plataforma com o e-mail convidado.
 A ficha privada do imóvel é acessível pelo título no painel. Dados de endereço,
 descrição, características e custos são separados do preço, com revisões
-independentes. Até 12 fotos privadas por imóvel, 5 MiB cada, em bucket exclusivo
+independentes. Até 25 fotos privadas por imóvel, 5 MiB cada, em bucket exclusivo
 com políticas de acesso por rascunho. Não use documentos ou fotos reais de
 clientes neste ambiente. Verificação de imagem completa, remoção de EXIF,
 antimalware, publicação e associação ao imóvel canônico são etapas futuras.

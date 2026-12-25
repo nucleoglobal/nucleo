@@ -1,6 +1,7 @@
 import {parseBRL} from "./panel.ts";
 export const states=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"] as const;
-export const photoSlots=Array.from({length:12},(_,i)=>String(i+1).padStart(2,"0"));
+export const maxPhotosPerListing=25;
+export const photoSlots=Array.from({length:maxPhotosPerListing},(_,i)=>String(i+1).padStart(2,"0"));
 export const photoBucket="nucleo-draft-photos";
 export type IntakeDetails={revision:number;street:string;street_number:string;complement:string;neighborhood:string;city:string;uf:string;postal_code:string|null;area_m2:number|null;bedrooms:number|null;suites:number|null;bathrooms:number|null;parking:number|null;condo_cents:number|null;iptu_annual_cents:number|null;description:string;features:string};
 export type Intake={id:string;title:string;organization_id:string;category:string;purpose:string;price_cents:number;can_edit:boolean;details:IntakeDetails|null};

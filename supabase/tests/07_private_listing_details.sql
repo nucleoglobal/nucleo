@@ -16,9 +16,10 @@ begin
   perform public.nucleo_save_listing_intake(listing,0,payload);raise exception 'stale write allowed';
  exception when invalid_parameter_value then null;end;
  insert into storage.objects(bucket_id,name) values('nucleo-draft-photos',listing::text||'/01');
- if (select count(*) from storage.objects where bucket_id='nucleo-draft-photos')<>1 then raise exception 'private photo not readable';end if;
+ insert into storage.objects(bucket_id,name) values('nucleo-draft-photos',listing::text||'/25');
+ if (select count(*) from storage.objects where bucket_id='nucleo-draft-photos')<>2 then raise exception 'private photo not readable';end if;
  begin
-  insert into storage.objects(bucket_id,name) values('nucleo-draft-photos',listing::text||'/13');raise exception 'invalid photo slot accepted';
+  insert into storage.objects(bucket_id,name) values('nucleo-draft-photos',listing::text||'/26');raise exception 'invalid photo slot accepted';
  exception when insufficient_privilege then null;end;
  perform set_config('nucleo.test.details_listing',listing::text,true);
 end $$;
