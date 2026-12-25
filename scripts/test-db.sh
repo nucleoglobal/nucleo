@@ -11,5 +11,8 @@ docker info >/dev/null
 sql() { "${compose[@]}" exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d nucleo_test < "$1"; }
 sql supabase/tests/00_local_auth_contract.sql
 for migration in supabase/migrations/*.sql; do sql "$migration"; done
-for test_file in supabase/tests/0[1-9]_*.sql; do sql "$test_file"; done
+for test_file in supabase/tests/[0-9][0-9]_*.sql; do
+  [[ "$test_file" == supabase/tests/00_* ]] && continue
+  sql "$test_file"
+done
 printf '\nNucleo: testes SQL concluídos com sucesso. Banco descartável será removido.\n'

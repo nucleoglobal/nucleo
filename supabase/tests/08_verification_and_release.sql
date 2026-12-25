@@ -7,6 +7,7 @@ insert into auth.users(id,email,email_confirmed_at) values
 insert into nucleo.platform_reviewers(user_id) values('00000000-0000-4000-8000-000000000073');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000071',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 declare org uuid; listing uuid; v uuid;
 begin
@@ -20,6 +21,7 @@ begin
  perform set_config('nucleo.test.release_a',listing::text,true);perform set_config('nucleo.test.verify_a',v::text,true);perform set_config('nucleo.test.org_a',org::text,true);
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000072',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 declare org uuid; listing uuid; v uuid;
 begin
@@ -32,17 +34,20 @@ begin
  begin perform public.nucleo_release_status(current_setting('nucleo.test.release_a')::uuid);raise exception 'cross tenant release read';exception when insufficient_privilege then null;end;
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000073',true);
+select set_config('request.jwt.claim.aal','aal2',true);
 do $$
 begin
  perform public.nucleo_review_verification(current_setting('nucleo.test.verify_a')::uuid,'verified','Fixture official source','Synthetic test only');
  perform public.nucleo_review_verification(current_setting('nucleo.test.verify_b')::uuid,'verified','Fixture official source','Synthetic test only');
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000071',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 begin
  if public.nucleo_request_release(current_setting('nucleo.test.release_a')::uuid)<>'ready' then raise exception 'direct release failed';end if;
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000072',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 begin
  if public.nucleo_request_release(current_setting('nucleo.test.release_b')::uuid)<>'ready' then raise exception 'duplicate signal incorrectly blocked release';end if;
@@ -50,12 +55,14 @@ begin
  begin perform public.nucleo_review_dashboard();raise exception 'unauthorized review dashboard';exception when insufficient_privilege then null;end;
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000073',true);
+select set_config('request.jwt.claim.aal','aal2',true);
 do $$
 begin
  if jsonb_array_length(public.nucleo_review_dashboard()->'flags')<>1 then raise exception 'duplicate candidate missing';end if;
  perform public.nucleo_review_verification(current_setting('nucleo.test.verify_a')::uuid,'revoked','Fixture official source','Synthetic revocation');
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000071',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 begin
  if public.nucleo_release_status(current_setting('nucleo.test.release_a')::uuid)->>'state'<>'stale' then raise exception 'revoked credential still eligible';end if;

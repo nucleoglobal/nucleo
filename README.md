@@ -85,3 +85,27 @@ fundir imóveis. A futura publicação real deve integrar revisão de mídia,
 revalidação de credenciais, atualização pública e resolução de duplicidades.
 Não há conta revisora pré-criada nem autoelevação. Solicitar ao operador
 a identidade revisora separada antes de provisionar acesso local.
+
+### Núcleo Control (aplicação independente)
+O painel administrativo é um workspace Next.js separado (apps/control) e roda
+em http://localhost:3001/entrar. O portal e o Pro continuam em localhost:3000.
+A aplicação mantém cookie próprio com nome exclusivo e exige identidade
+dedicada, confirmada e AAL2 (TOTP) nas operações privilegiadas do banco.
+A instância Supabase local é compartilhada; isso **não** é isolamento completo
+entre provedores de identidade. Em produção, planejar domínio próprio, HTTPS,
+cookies host-only seguros (CONTROL_HTTPS=true), proteção de rede, política de
+recuperação MFA e hardening antes de exposição real.
+
+Após aplicar a migração 010, reinicie o Supabase para habilitar TOTP e execute
+npm run auth:configure. Crie uma conta **exclusiva** no Supabase Studio local
+(Authentication / Users), confirmada e sem perfil ou vínculo Pro. Não envie
+senha pelo chat. Execute npm run control:bootstrap no Terminal, informe o
+e-mail administrativo e confirme explicitamente. O bootstrap é local, não usa
+segredo no aplicativo, não cria senha e não substitui um fundador existente.
+Inicie npm run control:dev em nova aba do Terminal. Faça login e configure
+o autenticador. AAL2 é exigido pelo banco mesmo se alguém acessar as RPCs fora
+do aplicativo. A rota /admin antiga não disponibiliza mais o painel.
+O Control disponibiliza indicadores reais, cadastro de organizações,
+identidades administrativas somente para consulta, auditoria de verificações e
+fila de exceções. Delegação de staff, financeiro, IA, recuperação MFA e
+monitoramento completo ainda não implementados. Nenhum domínio real contratado.

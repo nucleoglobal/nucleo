@@ -16,3 +16,8 @@ create table storage.objects(id uuid primary key default gen_random_uuid(),bucke
 alter table storage.objects enable row level security;
 grant usage on schema storage to authenticated,anon;
 grant select,insert,delete on storage.objects to authenticated,anon;
+-- Test-only JWT assurance claim. Real assurance is signed by Supabase Auth.
+create function auth.jwt() returns jsonb language sql stable as $$
+ select jsonb_build_object('aal',coalesce(nullif(current_setting('request.jwt.claim.aal',true),''),'aal1'));
+$$;
+grant execute on function auth.jwt() to authenticated;

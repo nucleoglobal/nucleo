@@ -10,6 +10,7 @@ insert into nucleo.organization_memberships(id,organization_id,user_id,role_key)
 ('20000000-0000-4000-8000-000000000082','10000000-0000-4000-8000-000000000081','00000000-0000-4000-8000-000000000082','agent');
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000081',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 declare org uuid:='10000000-0000-4000-8000-000000000081'; v uuid;
 begin
@@ -19,8 +20,10 @@ begin
  perform set_config('nucleo.test.internal_v',v::text,true);
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000083',true);
+select set_config('request.jwt.claim.aal','aal2',true);
 select public.nucleo_review_verification(current_setting('nucleo.test.internal_v')::uuid,'verified','Fixture source','Synthetic test');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000082',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 declare l uuid; req uuid;
 begin
@@ -32,6 +35,7 @@ begin
  perform set_config('nucleo.test.internal_l',l::text,true);perform set_config('nucleo.test.internal_r',req::text,true);
 end $$;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000081',true);
+select set_config('request.jwt.claim.aal','aal1',true);
 do $$
 begin
  if public.nucleo_decide_release(current_setting('nucleo.test.internal_r')::uuid,true,'Internal approval')<>'ready' then raise exception 'internal approval failed';end if;

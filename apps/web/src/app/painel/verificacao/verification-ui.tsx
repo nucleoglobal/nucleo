@@ -1,7 +1,7 @@
 "use client";
 import {useActionState,type ReactNode} from "react";
 import {verificationAction} from "./actions";
-import {credentialLabels,type Verification,type Release,type ReviewCredential,type DuplicateFlag} from "../../../lib/verification";
+import {credentialLabels,type Verification,type Release} from "../../../lib/verification";
 import {states} from "../../../lib/intake";
 function Form({op,id,label,children}:{op:string;id:string;label:string;children?:ReactNode}){
  const [state,action,pending]=useActionState(verificationAction,{message:""});
@@ -17,8 +17,4 @@ export function ReleaseUI({id,org,data}:{id:string;org:string;data:Release}){
  {data.allowed&&data.verified&&data.complete&&!["ready","pending_internal"].includes(data.state)&&<Form id={id} op="release" label={data.mode==="required"?"Solicitar aprovação interna":"Liberar para publicação"}/>}
  {data.can_decide&&data.request_id&&<Form id={data.request_id} op="decide" label="Registrar decisão"><Field label="Decisão"><select name="decision"><option value="approve">Aprovar</option><option value="reject">Rejeitar</option></select></Field><Field label="Fundamento"><input name="reason" required minLength={3} maxLength={500}/></Field></Form>}
  </section>;
-}
-export function ReviewUI({credentials,flags}:{credentials:ReviewCredential[];flags:DuplicateFlag[]}){
- return <><section className="panel-section"><h2>Verificações profissionais</h2><p className="panel-help">Confirme as informações em fonte oficial autorizada antes de registrar qualquer decisão. É proibido validar a própria organização.</p>{credentials.length===0&&<p className="panel-help">Nenhuma solicitação.</p>}{credentials.map(v=><article key={v.id} className="panel-listing"><div className="listing-line"><div><h3>{v.organization}</h3><p>CRECI: {v.creci_number} · {v.uf} · {v.registration_kind==="company"?"Jurídico":"Pessoa física"}</p>{v.cnpj&&<p>CNPJ: {v.cnpj}</p>}</div><span className="listing-status">{credentialLabels[v.state]}</span></div>{v.can_review&&<details className="panel-inline-details"><summary>Registrar conferência</summary><Form id={v.id} op="review" label="Registrar decisão"><Field label="Decisão"><select name="decision">{v.state==="pending"?<><option value="verified">Verificar</option><option value="rejected">Rejeitar</option></>:<option value="revoked">Revogar</option>}</select></Field><Field label="Fonte oficial consultada (referência)"><input name="source" minLength={3} maxLength={500} required/></Field><Field label="Fundamento da decisão"><textarea name="note" minLength={3} maxLength={1000} required rows={3}/></Field><label className="review-check"><input type="checkbox" name="confirmed" value="yes" required/> Conferi a situação do registro e a titularidade conforme a documentação disponível.</label></Form></details>}</article>)}</section>
- <section className="panel-section"><h2>Possíveis duplicidades</h2><p className="panel-help">Sinalizações determinísticas por endereço normalizado, sem fusão automática. Não bloqueiam a liberação de rotina.</p>{flags.length===0&&<p className="panel-help">Nenhuma sinalização atual.</p>}{flags.map(f=><article className="panel-listing" key={f.id}><h3>{f.title} · {f.organization}</h3><p className="panel-help">Possível correspondência: {f.candidate_title} · {f.candidate_organization}</p></article>)}</section></>;
 }

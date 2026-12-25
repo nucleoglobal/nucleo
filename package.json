@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "apps/control"
   ],
   "engines": {
     "node": ">=24 <25",
@@ -13,11 +14,14 @@
     "dev": "npm run dev -w @nucleo/web",
     "build": "npm run build -w @nucleo/web",
     "start": "npm run start -w @nucleo/web",
-    "typecheck": "npm run typecheck -w @nucleo/web",
+    "typecheck": "npm run typecheck -w @nucleo/web && npm run typecheck -w @nucleo/control",
     "test": "node --test tests/integration/*.test.mjs tests/security/*.test.mjs",
-    "check": "npm run test && npm run typecheck && npm run build",
+    "check": "npm run test && npm run typecheck && npm run build && npm run control:build",
     "db:test": "bash scripts/test-db.sh",
-    "auth:configure": "node scripts/configure-local-auth.mjs"
+    "auth:configure": "node scripts/configure-local-auth.mjs",
+    "control:dev": "npm run dev -w @nucleo/control",
+    "control:build": "npm run build -w @nucleo/control",
+    "control:bootstrap": "node scripts/bootstrap-control.mjs"
   },
   "devDependencies": {
     "supabase": "3.8.0"
