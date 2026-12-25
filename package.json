@@ -1,0 +1,15 @@
+{
+  "name": "nucleo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/web"],
+  "engines": {"node": ">=24 <25", "npm": ">=11 <12"},
+  "scripts": {
+    "dev": "npm run dev -w @nucleo/web",
+    "build": "npm run build -w @nucleo/web",
+    "start": "npm run start -w @nucleo/web",
+    "typecheck": "npm run typecheck -w @nucleo/web",
+    "test": "node --test tests/integration/*.test.mjs",
+    "check": "npm run test && npm run typecheck && npm run build"
+  }
+}
