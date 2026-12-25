@@ -45,3 +45,11 @@ Reinicie o servidor Next.js, abra http://localhost:3000/cadastro e confirme o e-
 (http://127.0.0.1:54324), no mesmo navegador. Use dados fictícios. Não copie chaves secretas.
 Autenticação por e-mail/senha é real; e-mail é capturado localmente e não enviado à internet.
 Validação CRECI, recuperação de senha, MFA, proteção antiabuso e produção ainda pendentes.
+
+### Painel profissional
+Acesse /painel após cadastrar e confirmar uma conta profissional. A migração 005
+expõe somente operações controladas: organizações próprias, rascunhos, alteração
+de preço, aprovação pelo proprietário, cargos e permissões de membros existentes.
+O painel consulta até 50 rascunhos/solicitações recentes e até 100 membros;
+os filtros locais se limitam aos itens carregados. Publicação, convites,
+validação CRECI, cadastro completo de endereço/fotos e CRM ainda não foram liberados.
