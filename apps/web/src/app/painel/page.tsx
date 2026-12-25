@@ -4,7 +4,7 @@ import {type Org,type Snapshot,isUuid} from "../../lib/panel";
 import {PanelUI} from "./panel-ui";
 import {AuthShell} from "../auth/auth-shell";
 export const dynamic="force-dynamic";
-export default async function Page({searchParams}:{searchParams:Promise<{org?:string}>}){
+export default async function Page({searchParams}:{searchParams:Promise<{org?:string;tab?:string}>}){
  const client=await authClient();
  if(!client)redirect("/entrar");
  const {data:{user},error}=await client.auth.getUser();
@@ -18,5 +18,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{org?:st
  if(!selected)return <AuthShell title="Organização indisponível" description="Selecione uma organização à qual você pertence."><a href="/painel">Voltar ao painel</a></AuthShell>;
  const result=await client.rpc("nucleo_panel_snapshot",{p_org:selected.id});
  if(result.error||!result.data)return <AuthShell title="Espaço profissional" description="Não foi possível carregar o painel."><a href="/conta">Voltar para minha conta</a></AuthShell>;
- return <PanelUI key={selected.id} data={result.data as Snapshot} organizations={orgs}/>;
+ return <PanelUI key={selected.id} data={result.data as Snapshot} organizations={orgs} initialTab={query.tab==="inventory"?"inventory":"overview"}/>;
 }

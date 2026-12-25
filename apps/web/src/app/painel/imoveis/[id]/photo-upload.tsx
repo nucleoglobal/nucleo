@@ -1,5 +1,6 @@
 "use client";
-import {useActionState,useRef,useState} from "react";
+import {useRef,useState} from "react";
+import {photoSlots} from "../../../../lib/intake";
 import {intakeAction} from "./actions";
 async function optimize(file:File){
  if(!["image/jpeg","image/png","image/webp","image/heic","image/heif"].includes(file.type)&&!/\.(heic|heif)$/i.test(file.name))throw new Error("Selecione JPG, PNG, WebP ou HEIC compatível com seu navegador.");
@@ -16,22 +17,26 @@ async function optimize(file:File){
   throw new Error("Não foi possível otimizar a imagem.");
  }finally{bitmap.close();}
 }
-export function PhotoUpload({id,slot}:{id:string;slot:string}){
- const [state,action,pending]=useActionState(intakeAction,{message:""});
- const [processing,setProcessing]=useState(false),[ready,setReady]=useState(false),[note,setNote]=useState("");
- const input=useRef<HTMLInputElement>(null),generation=useRef(0);
- async function select(file:File|undefined){
-  const current=++generation.current;setReady(false);setNote("");if(!file){setProcessing(false);return;}
-  setProcessing(true);
+export function PhotoUpload({id,slots}:{id:string;slots:string[]}){
+ const [busy,setBusy]=useState(false),[note,setNote]=useState(""),[errors,setErrors]=useState<string[]>([]);
+ const input=useRef<HTMLInputElement>(null),lock=useRef(false);
+ async function upload(files:File[]){
+  if(lock.current||!files.length)return;
+  const available=photoSlots.filter(slot=>!slots.includes(slot));
+  if(files.length>available.length){setNote("Você pode adicionar mais "+available.length+" fotos. Selecione essa quantidade ou menos.");return;}
+  lock.current=true;setBusy(true);setErrors([]);let added=0;const failures:string[]=[];
   try{
-   const optimized=await optimize(file);if(current!==generation.current||!input.current)return;
-   const transfer=new DataTransfer();transfer.items.add(optimized);input.current.files=transfer.files;
-   setReady(true);setNote("Imagem otimizada: "+Math.round(optimized.size/1024)+" KB.");
-  }catch{
-   if(current!==generation.current)return;
-   if(input.current)input.current.value="";
-   setNote("Não foi possível processar o arquivo. Tente uma imagem JPG, PNG ou WebP.");
-  }finally{if(current===generation.current)setProcessing(false);}
+   for(const [i,file] of files.entries()){
+    setNote("Processando e enviando "+(i+1)+" de "+files.length+"…");
+    try{
+     const optimized=await optimize(file);
+     const f=new FormData();f.set("id",id);f.set("op","upload");f.set("slot",available[i]);f.set("photo",optimized);
+     const result=await intakeAction({message:""},f);
+     if(result.success)added++;else failures.push(file.name+": "+result.message);
+    }catch{failures.push(file.name+": não foi possível processar ou enviar.");}
+   }
+   setNote(added+" de "+files.length+" fotos enviadas.");setErrors(failures);
+  }finally{lock.current=false;setBusy(false);if(input.current)input.current.value="";}
  }
- return <form className="panel-form" action={action}><input type="hidden" name="id" value={id}/><input type="hidden" name="op" value="upload"/><input type="hidden" name="slot" value={slot}/><fieldset disabled={pending}><label className="panel-field">Selecionar fotografia<input ref={input} type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" required onChange={e=>select(e.target.files?.[0])}/></label><button className="panel-primary" disabled={!ready||processing||pending}>{processing?"Otimizando…":pending?"Enviando…":"Adicionar fotografia"}</button></fieldset>{note&&<p className="panel-help" role="status">{note}</p>}{state.message&&<p className="panel-feedback" role="status">{state.message}</p>}</form>;
+ return <div><div className="property-dropzone" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void upload(Array.from(e.dataTransfer.files));}}><span className="photo-plus" aria-hidden="true">+</span><div><strong>Arraste as fotos para cá</strong><p>JPG, PNG, WebP ou HEIC compatível. As imagens são otimizadas automaticamente.</p></div><input ref={input} type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" disabled={busy} onChange={e=>void upload(Array.from(e.target.files??[]))} className="property-file-input" aria-label="Selecionar fotografias"/><button className="panel-primary" type="button" disabled={busy} onClick={()=>input.current?.click()}>{busy?"Enviando…":"Selecionar fotos"}</button></div>{note&&<p className="panel-feedback" role="status">{note}</p>}{errors.length>0&&<ul className="panel-feedback property-error" role="alert">{errors.map((e,i)=><li key={i}>{e}</li>)}</ul>}</div>;
 }
