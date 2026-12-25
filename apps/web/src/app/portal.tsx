@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { searchDemo, type Purpose } from "../lib/demo-search";
+import { PropertyCard } from "./property-card";
 
 type Recognition = {
   lang: string;
@@ -19,7 +20,6 @@ const examples = [
   "Casa em Santa Felicidade com piscina",
   "3 quartos e 2 vagas",
 ];
-const brl = new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
 
 export function Portal() {
   const [theme,setTheme] = useState<"dark"|"light">("dark");
@@ -69,7 +69,7 @@ export function Portal() {
       <nav aria-label="Navegação principal" className="navigation">
         <button aria-pressed={purpose==="sale"} onClick={()=>{setPurpose("sale");setSearched(false);setSubmitted("");}}>Comprar</button>
         <button aria-pressed={purpose==="rent"} onClick={()=>{setPurpose("rent");setSearched(false);setSubmitted("");}}>Alugar</button>
-        <a href="#resultados">Explorar</a>
+        <a href="/explorar" target="_blank" rel="noopener noreferrer">Explorar <span className="nav-external" aria-hidden="true">↗</span><span className="sr-only"> (abre em nova aba)</span></a>
       </nav>
       <div className="header-actions"><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>
@@ -93,7 +93,7 @@ export function Portal() {
       <div className="results-heading"><div><p className="section-kicker">CURITIBA · DEMONSTRAÇÃO</p><h2 id="results-title">{searched?"Resultados da pesquisa":"Explore as possibilidades"}</h2></div><p role="status" className="result-count">{result.properties.length} imóveis fictícios</p></div>
       {searched&&result.filters.length>0&&<div className="filter-summary">{result.filters.map(f=><span key={f}>{f}</span>)}<button onClick={()=>{setSubmitted("");setQuery("");setSearched(false);}}>Limpar</button></div>}
       {searched&&result.filters.length===0&&submitted.trim()&&<p className="search-explanation">A demonstração local ainda não interpreta todos os critérios. Os imóveis abaixo correspondem à modalidade selecionada.</p>}
-      {result.properties.length===0?<div className="empty"><h3>Nenhum imóvel nesta demonstração</h3><p>Experimente reduzir os critérios ou selecionar outra modalidade.</p><button onClick={()=>{setSubmitted("");setQuery("");setSearched(false);}}>Limpar pesquisa</button></div>:<div className="property-grid">{result.properties.map(p=><article className="property-card" key={p.id}><div className="property-preview"><span className="preview-tag">Imóvel fictício</span><div className="abstract-building" aria-hidden="true"><span/><span/><span/><span/><span/><span/></div><span className="property-category">{p.category}</span></div><div className="property-body"><p className="property-location">{p.neighborhood}, Curitiba</p><h3>{brl.format(p.price)}{p.purpose==="rent"&&<small> / mês</small>}</h3><div className="property-specs"><span>{p.bedrooms} quartos</span><span>{p.parking} vagas</span><span>{p.area} m²</span></div><div className="property-features">{p.features.map(f=><span key={f}>{f}</span>)}</div><p className="advertisers">{p.advertiserCount} {p.advertiserCount===1?"anunciante fictício":"anunciantes fictícios"}</p></div></article>)}</div>}
+      {result.properties.length===0?<div className="empty"><h3>Nenhum imóvel nesta demonstração</h3><p>Experimente reduzir os critérios ou selecionar outra modalidade.</p><button onClick={()=>{setSubmitted("");setQuery("");setSearched(false);}}>Limpar pesquisa</button></div>:<div className="property-grid">{result.properties.map(property=><PropertyCard key={property.id} property={property}/>)}</div>}
       <p className="prototype-note">Pesquisa demonstrativa por regras locais, sem inteligência artificial conectada ou anúncios de terceiros. Fotos reais autorizadas serão integradas ao portal posteriormente.</p>
     </section>
     <footer className="site-footer"><span>núcleo.</span><span>© 2026 · Protótipo local</span></footer>

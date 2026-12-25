@@ -17,3 +17,19 @@ test("no match does not invent properties",()=>{
  const result=searchDemo("Casa no Batel até 100 mil","sale");
  assert.equal(result.properties.length,0);
 });
+
+test("explore separates featured and regular inventory without duplicates",async()=>{
+ const {exploreDemo,demoProperties}=await import("../../apps/web/src/lib/demo-search.ts");
+ const result=exploreDemo("all","all");
+ assert.ok(result.featured.length>0);
+ assert.equal(result.featured.length+result.regular.length,demoProperties.length);
+ assert.equal(new Set([...result.featured,...result.regular].map(p=>p.id)).size,demoProperties.length);
+});
+
+test("featured region filters only highlights and leaves other properties available below",async()=>{
+ const {exploreDemo}=await import("../../apps/web/src/lib/demo-search.ts");
+ const result=exploreDemo("all","Água Verde");
+ assert.ok(result.featured.every(p=>p.neighborhood==="Água Verde"));
+ assert.ok(result.regular.some(p=>p.neighborhood==="Batel"));
+ assert.equal(result.count,result.featured.length+result.regular.length);
+});
