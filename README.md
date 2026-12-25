@@ -53,3 +53,17 @@ de preço, aprovação pelo proprietário, cargos e permissões de membros exist
 O painel consulta até 50 rascunhos/solicitações recentes e até 100 membros;
 os filtros locais se limitam aos itens carregados. Publicação, convites,
 validação CRECI, cadastro completo de endereço/fotos e CRM ainda não foram liberados.
+
+### Convites e cadastro complementar
+Proprietários de imobiliárias podem convidar por e-mail no painel (7 dias de
+validade). O destinatário confirma o e-mail, conclui o perfil e aceita em
+/conta. O envio automático por e-mail ainda não está implementado; comunique
+ao destinatário que deve acessar a plataforma com o e-mail convidado.
+A ficha privada do imóvel é acessível pelo título no painel. Dados de endereço,
+descrição, características e custos são separados do preço, com revisões
+independentes. Até 12 fotos privadas por imóvel, 5 MiB cada, em bucket exclusivo
+com políticas de acesso por rascunho. Não use documentos ou fotos reais de
+clientes neste ambiente. Verificação de imagem completa, remoção de EXIF,
+antimalware, publicação e associação ao imóvel canônico são etapas futuras.
+A suíte descartável simula apenas tabelas e políticas do Storage, não o serviço
+de transferência de arquivos; a integração real precisa ser validada localmente.
