@@ -28,7 +28,7 @@ export async function verificationAction(_state:State,form:FormData):Promise<Sta
  if(result.error)return {message:"Não foi possível concluir. Confira a autorização, os dados e se a solicitação ainda está válida."};
  revalidatePath("/painel");revalidatePath("/painel/verificacao");revalidatePath("/painel/imoveis/[id]","page");
  if(result.data==="stale")return {message:"A solicitação ficou desatualizada. Nenhum anúncio foi liberado."};
- if(result.data==="ready")return {success:true,message:"Liberação registrada. O anúncio pode aparecer no catálogo local enquanto a liberação estiver vigente e os dados públicos forem elegíveis."};
+ if(result.data==="ready")return {success:true,message:"Anúncio publicado no portal Núcleo. As informações públicas e fotos ficam disponíveis automaticamente."};
  if(result.data==="pending_internal")return {success:true,message:"Solicitação encaminhada para aprovação interna."};
  return {success:true,message:op==="submit"?"Solicitação de verificação registrada. O preenchimento não valida o CRECI.":"Decisão registrada."};
 }

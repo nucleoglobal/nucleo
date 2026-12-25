@@ -41,7 +41,7 @@ export function PropertyFields({details:d}:{details?:IntakeDetails|null}){
  <Field label="Condomínio mensal (R$)"><input name="condo_cents" inputMode="decimal" defaultValue={currency(d?.condo_cents)} placeholder="0,00"/></Field>
  <Field label="IPTU anual (R$)"><input name="iptu_annual_cents" inputMode="decimal" defaultValue={currency(d?.iptu_annual_cents)} placeholder="0,00"/></Field>
  </div></PropertySection>
- <PropertySection id="descricao" title="Descrição do imóvel"><Field label="Descrição" wide><textarea name="description" maxLength={10000} rows={7} defaultValue={d?.description} placeholder="Descreva o imóvel, seus ambientes, diferenciais e localização."/></Field></PropertySection>
+ <PropertySection id="descricao" title="Descrição do anúncio" description="Este texto ficará público ao publicar. Não inclua dados pessoais, endereço completo ou informações privadas do proprietário."><Field label="Descrição" wide><textarea name="description" maxLength={10000} rows={7} defaultValue={d?.description} placeholder="Descreva o imóvel, seus ambientes, diferenciais e localização."/></Field></PropertySection>
  </>;
 }
 export function PropertyNav({create=false,photos=true,release=false}:{create?:boolean;photos?:boolean;release?:boolean}){

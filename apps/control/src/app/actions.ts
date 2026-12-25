@@ -57,3 +57,13 @@ export async function review(_state:State,form:FormData):Promise<State>{
  revalidatePath("/dashboard");
  return {success:true,message:"Decisão registrada na auditoria."};
 }
+export async function moderateListing(_state:State,form:FormData):Promise<State>{
+ const client=await controlClient();if(!client)return fail;
+ const identity=await getControlIdentity(client);if(!identity||identity.aal!=="aal2")redirect("/mfa");
+ const id=val(form,"id"),reason=val(form,"reason");
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||reason.length<3||reason.length>1000||val(form,"confirmed")!=="yes")return {message:"Informe o fundamento e confirme a retirada."};
+ const result=await client.rpc("nucleo_control_moderate_listing",{p_listing:id,p_reason:reason});
+ if(result.error)return {message:"Não foi possível retirar esta oferta. Confira a autorização e o estado do anúncio."};
+ revalidatePath("/dashboard");
+ return {success:true,message:"Oferta retirada do portal. O motivo foi registrado."};
+}

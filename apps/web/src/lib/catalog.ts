@@ -1,6 +1,6 @@
 import {categoryLabels} from "./panel.ts";
-export type CatalogProperty={id:string;purpose:"sale"|"rent";category:keyof typeof categoryLabels;neighborhood:string;city:string;uf:string;bedrooms:number|null;parking:number|null;area:number|null;price_cents:number;advertiser_count:number;released_at:string};
-export type CatalogOffer={id:string;name:string;price_cents:number};
+export type CatalogProperty={id:string;purpose:"sale"|"rent";category:keyof typeof categoryLabels;neighborhood:string;city:string;uf:string;bedrooms:number|null;parking:number|null;area:number|null;price_cents:number;advertiser_count:number;released_at:string;cover_photo?:string|null};
+export type CatalogOffer={id:string;name:string;price_cents:number;title?:string;description?:string;features?:string;suites?:number|null;bathrooms?:number|null;total_area_m2?:number|null;condo_cents?:number|null;iptu_annual_cents?:number|null;furnishing?:string|null;condition?:string|null;occupancy?:string|null;photos?:string[];bedrooms?:number|null;parking?:number|null;area?:number|null};
 export type CatalogDetail=CatalogProperty&{offers:CatalogOffer[]};
 export type CatalogResult={total:number;items:CatalogProperty[]};
 export type CatalogRegion={city:string;neighborhood:string;uf:string};
