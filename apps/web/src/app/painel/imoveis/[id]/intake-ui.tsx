@@ -9,7 +9,7 @@ function Form({id,op,slot,children,label}:{id:string;op:string;slot?:string;chil
 }
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="panel-field">{label}{children}</label>}
 const currency=(n:number|null|undefined)=>n==null?"":(n/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
-export function IntakeUI({data,slots,photoError}:{data:Intake;slots:string[];photoError:boolean}){
+export function IntakeUI({data,slots,photoError,releasePanel}:{data:Intake;slots:string[];photoError:boolean;releasePanel:ReactNode}){
  const [theme,setTheme]=useState<"dark"|"light">("dark");
  useEffect(()=>{const stored=localStorage.getItem("nucleo-theme");if(stored==="dark"||stored==="light")setTheme(stored);},[]);
  const d=data.details,first=photoSlots.find(slot=>!slots.includes(slot));
@@ -24,5 +24,6 @@ export function IntakeUI({data,slots,photoError}:{data:Intake;slots:string[];pho
  <h3 className="intake-heading">Informações comerciais</h3><div className="panel-form-grid"><Field label="Condomínio mensal (R$)"><input name="condo_cents" inputMode="decimal" defaultValue={currency(d?.condo_cents)}/></Field><Field label="IPTU anual (R$)"><input name="iptu_annual_cents" inputMode="decimal" defaultValue={currency(d?.iptu_annual_cents)}/></Field></div>
  <Field label="Descrição"><textarea name="description" maxLength={10000} rows={6} defaultValue={d?.description} placeholder="Descreva o imóvel, seus diferenciais e localização."/></Field></Form>:d?<div className="intake-read"><p>{d.street}, {d.street_number} {d.complement} · {d.neighborhood} · {d.city}/{d.uf}</p><p>{d.area_m2??"—"} m² · {d.bedrooms??"—"} quartos · {d.suites??"—"} suítes · {d.bathrooms??"—"} banheiros · {d.parking??"—"} vagas</p><p>Condomínio: {currency(d.condo_cents)||"—"} · IPTU anual: {currency(d.iptu_annual_cents)||"—"}</p><p>{d.features}</p><p>{d.description}</p></div>:<p className="panel-help">Nenhuma informação complementar cadastrada.</p>}</section>
  <section className="panel-section"><h2>Fotografias privadas</h2><p className="panel-help">{slots.length}/{photoSlots.length} fotos · JPG, PNG ou WebP, até 5 MB por arquivo.</p>{photoError?<p role="alert">Não foi possível consultar as fotografias.</p>:<><div className="intake-photos">{slots.map(slot=><article key={slot}><img alt={"Fotografia "+slot+" do imóvel"} src={"/painel/imoveis/"+data.id+"/foto/"+slot} loading="lazy"/>{data.can_edit&&<Form id={data.id} op="delete" slot={slot} label="Remover fotografia"/>}</article>)}</div>{data.can_edit&&first&&<Form key={first} id={data.id} op="upload" slot={first} label="Adicionar fotografia"><Field label="Selecionar arquivo"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required/></Field></Form>}</>}</section>
+ {releasePanel}
  </div></main>;
 }

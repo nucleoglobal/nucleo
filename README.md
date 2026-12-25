@@ -67,3 +67,21 @@ clientes neste ambiente. Verificação de imagem completa, remoção de EXIF,
 antimalware, publicação e associação ao imóvel canônico são etapas futuras.
 A suíte descartável simula apenas tabelas e políticas do Storage, não o serviço
 de transferência de arquivos; a integração real precisa ser validada localmente.
+
+### Verificação e liberação (ainda sem catálogo público real)
+O proprietário solicita conferência de CRECI (e CNPJ se imobiliária).
+Nenhuma entrada de dados é verificação. Um revisor da plataforma, provisionado
+fora do fluxo de cadastro pelo operador autorizado do banco, registra decisão
+e referência da fonte consultada em /admin; revisão da própria organização é
+proibida. Não existe integração oficial de consulta nesta etapa. A estrutura
+aceita CNPJ numérico e alfanumérico (formato Receita Federal: 12 caracteres
+alfanuméricos e dois dígitos finais).
+A liberação considera credencial verificada, ficha preenchida, escopo de
+publicação e aprovação interna quando configurada. A liberação é **prontidão**
+para publicação, não exposição real. Mudanças em versão da oferta, revisão
+da ficha, autorização ou credencial invalidam a prontidão. Correspondência
+exata de endereço normalizado gera sinal administrativo, sem bloquear ou
+fundir imóveis. A futura publicação real deve integrar revisão de mídia,
+revalidação de credenciais, atualização pública e resolução de duplicidades.
+Não há conta revisora pré-criada nem autoelevação. Solicitar ao operador
+a identidade revisora separada antes de provisionar acesso local.

@@ -21,4 +21,4 @@ export async function proxy(request: NextRequest) {
   await client.auth.getUser();
   return response;
 }
-export const config = {matcher:["/conta/:path*","/painel/:path*","/entrar","/cadastro"]};
+export const config = {matcher:["/conta/:path*","/painel/:path*","/admin/:path*","/entrar","/cadastro"]};
