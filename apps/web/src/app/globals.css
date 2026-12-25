@@ -434,3 +434,15 @@ h3 small{font-size:12px;letter-spacing:0;font-weight:400;color:var(--muted);}
 .photo-order-buttons button{font-size:11px;min-height:32px;padding:6px 9px}
 .photo-order-buttons button:disabled{opacity:.4;cursor:not-allowed}
 @media(min-width:681px){.property-aside{max-height:calc(100svh - 48px);overflow:auto;scrollbar-width:thin}}
+.verification-tone-success .status-dot{background:#4db68e}
+.verification-tone-success>div>strong:first-child{color:var(--text)}
+.verification-tone-danger .status-dot{background:#d97777}
+.verification-tone-neutral .status-dot{background:var(--muted)}
+.account-credentials{margin-top:18px;display:grid;gap:9px}
+.account-credentials h3{font-size:13px;color:var(--text);margin:0}
+.account-credential{border:1px solid var(--border);border-radius:10px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.account-credential strong{font-size:13px;color:var(--text)}
+.account-credential p{display:flex;align-items:center;gap:6px;font-size:12px;margin:5px 0 0}
+.account-credential .status-dot{margin-top:0}
+.account-credential a{font-size:12px;white-space:nowrap}
+@media(max-width:430px){.account-credential{align-items:flex-start;flex-wrap:wrap}}

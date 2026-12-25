@@ -1,6 +1,7 @@
 "use client";
 import {useActionState,useEffect,useState,type ReactNode} from "react";
 import {actions,categoryLabels,roleLabels,scopes,modes,money,availabilityLabels,type Snapshot,type Org,type PortfolioFilters,type PortfolioResult} from "../../lib/panel";
+import {type ProfessionalStatus} from "../../lib/verification";
 import {mutatePanel} from "./actions";
 import {logout} from "../auth/actions";
 type Tab="overview"|"inventory"|"team"|"permissions";
@@ -13,7 +14,7 @@ function MutationForm({org,op,id,children,label}:{org:string;op:string;id?:strin
 function Field({label,children}:{label:string;children:ReactNode}){return <label className="panel-field"><span>{label}</span>{children}</label>}
 function Roles(){return <>{Object.entries(roleLabels).filter(([key])=>key!=="owner").map(([key,label])=><option key={key} value={key}>{label}</option>)}</>}
 function ActionOptions({approval=false}:{approval?:boolean}){return <>{Object.entries(actions).filter(([key])=>!approval||!["listing.create","listing.edit_content","listing.manage_owner"].includes(key)).map(([value,label])=><option key={value} value={value}>{label}</option>)}</>}
-export function PanelUI({data,organizations,initialTab="overview",portfolio,filters,filterError}:{data:Snapshot;organizations:Org[];initialTab?:Tab;portfolio:PortfolioResult|null;filters:PortfolioFilters;filterError:boolean}){
+export function PanelUI({data,organizations,initialTab="overview",portfolio,filters,filterError,professionalStatus}:{data:Snapshot;organizations:Org[];initialTab?:Tab;portfolio:PortfolioResult|null;filters:PortfolioFilters;filterError:boolean;professionalStatus:ProfessionalStatus}){
  const [tab,setTab]=useState<Tab>(initialTab),[theme,setTheme]=useState<"dark"|"light">("dark");
  useEffect(()=>{const stored=localStorage.getItem("nucleo-theme");if(stored==="light"||stored==="dark")setTheme(stored);},[]);
  const org=data.org;
@@ -33,7 +34,7 @@ export function PanelUI({data,organizations,initialTab="overview",portfolio,filt
   </aside>
   <div className="panel-work">
    <header className="panel-top"><div><span className="panel-breadcrumb">Espaço profissional / {titles[tab]}</span><h1>{titles[tab]}</h1></div><div className="property-actions">{data.canCreate&&<a className="panel-primary" href={"/painel/imoveis/novo?org="+org.id}>+ Cadastrar imóvel</a>}<button className="theme-button" onClick={toggleTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div></header>
-   <div className="panel-verification"><span className="status-dot"/><div><strong>Validação e liberação profissional</strong><p>Cadastre e organize rascunhos privados. Consulte a validação profissional e prepare a liberação conforme as permissões da sua imobiliária.</p><a className="panel-detail-link" href={"/painel/verificacao?org="+org.id}>Consultar validação ↗</a></div></div>
+   {(tab==="overview"||professionalStatus.tone!=="success")&&<div className={"panel-verification verification-tone-"+professionalStatus.tone}><span className="status-dot" aria-hidden="true"/><div><strong>{professionalStatus.title}</strong><p>{professionalStatus.description}</p><a className="panel-detail-link" href={"/painel/verificacao?org="+org.id}>{professionalStatus.link} ↗</a></div></div>}
    {tab==="overview"&&<>
     <div className="panel-metrics"><article><span>Imóveis visíveis</span><strong>{data.draftCount}</strong><button onClick={openInventory}>Gerenciar imóveis ↗</button></article><article><span>Solicitações de preço</span><strong>{data.pendingCount}</strong><button onClick={openInventory}>Ver solicitações ↗</button></article>{data.canReadTeam&&<article><span>Membros ativos</span><strong>{data.teamCount}</strong><button onClick={()=>setTab("team")}>Gerenciar equipe ↗</button></article>}</div>
     <section className="panel-section"><div className="panel-section-heading"><h2>Imóveis recentes</h2><button className="panel-secondary" onClick={openInventory}>Ver imóveis</button></div>{data.listings.length?<div className="panel-recent">{data.listings.slice(0,5).map(l=><div key={l.id}><a className="panel-detail-link" href={"/painel/imoveis/"+l.id}>{l.title}</a><span>{l.purpose==="sale"?"Venda":"Locação"}</span><strong>{money(l.price_cents)}</strong></div>)}</div>:<div className="panel-empty"><h3>Nenhum rascunho ainda</h3><p>Os imóveis cadastrados aparecerão aqui.</p>{data.canCreate&&<a className="panel-primary" href={"/painel/imoveis/novo?org="+org.id}>Cadastrar primeiro imóvel</a>}</div>}</section>

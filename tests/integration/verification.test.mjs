@@ -12,3 +12,14 @@ test("CRECI input requires a number; format is not verification",()=>{
  assert.equal(validCreci("ABC"),false);
  assert.equal(validCreci(""),false);
 });
+
+test("professional badges reflect the actual organization credential and active status",async()=>{
+ const {professionalStatus,isCredentialState}=await import("../../apps/web/src/lib/verification.ts");
+ assert.equal(professionalStatus("verified",{kind:"company",state:"active"}).title,"Imobiliária verificada");
+ assert.equal(professionalStatus("verified",{kind:"company",state:"pending"}).tone,"warning");
+ assert.equal(professionalStatus("pending",{kind:"company",state:"pending"}).tone,"warning");
+ assert.equal(professionalStatus("revoked",{kind:"company",state:"active"}).tone,"danger");
+ assert.equal(professionalStatus(null,{kind:"company",state:"active"}).tone,"neutral");
+ assert.equal(isCredentialState("verified"),true);
+ assert.equal(isCredentialState("unknown"),false);
+});
