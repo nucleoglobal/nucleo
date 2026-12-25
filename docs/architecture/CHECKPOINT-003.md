@@ -1,0 +1,3 @@
+# Checkpoint 003 — rascunhos de imóveis e preço
+O usuário executou o segundo teste no Terminal e informou PASS para delegação do dono, papéis personalizados, precedência de política, negação explícita e isolamento. Isso valida a migração 0002 no PostgreSQL descartável, não autenticação real Supabase.
+Migração 0003: imóvel físico provisório e oferta privada separados, criação de rascunho autorizada, controle de preço direto ou aprovação pelo dono, histórico e RLS. Nenhuma publicação real; equipe/escopo team, aprovadores delegados, mídia, endereço, identificação de duplicidade e verificação CRECI continuam pendentes. Teste 03 preparado; execução real pendente (agente sem Docker). O fluxo conservador invalida pedido quando políticas mudam ou solicitante é revogado.
