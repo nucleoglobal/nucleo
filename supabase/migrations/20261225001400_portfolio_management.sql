@@ -14,7 +14,7 @@ create table nucleo.listing_private_management (
  owner_email text check(char_length(owner_email)<=254),
  acquisition_date date,
  exclusive boolean,
- authorization text check(authorization in ('pending','verbal','written','expired')),
+ "authorization" text check("authorization" in ('pending','verbal','written','expired')),
  commission_bps integer check(commission_bps between 0 and 10000),
  exclusivity_until date
 );
@@ -81,7 +81,7 @@ begin
  elsif p_kind in ('owner','terms') then
   d:=jsonb_populate_record(null::nucleo.listing_private_management,p_payload);
   if p_kind='owner' and (char_length(d.owner_name)>180 or char_length(d.owner_phone)>40 or char_length(d.owner_email)>254) then raise exception 'invalid owner' using errcode='22023';end if;
-  if p_kind='terms' and (d.commission_bps not between 0 and 10000 or d.authorization not in ('pending','verbal','written','expired') or (d.exclusivity_until is not null and d.exclusive is distinct from true)) then raise exception 'invalid terms' using errcode='22023';end if;
+  if p_kind='terms' and (d.commission_bps not between 0 and 10000 or d."authorization" not in ('pending','verbal','written','expired') or (d.exclusivity_until is not null and d.exclusive is distinct from true)) then raise exception 'invalid terms' using errcode='22023';end if;
  else raise exception 'invalid action' using errcode='22023';end if;
 end $$;
 
@@ -109,9 +109,9 @@ begin
   on conflict(listing_id) do update set owner_name=excluded.owner_name,owner_phone=excluded.owner_phone,owner_email=excluded.owner_email;
  elsif p_kind='terms' then
   d:=jsonb_populate_record(null::nucleo.listing_private_management,p_payload);
-  insert into nucleo.listing_private_management(listing_id,acquisition_date,exclusive,authorization,commission_bps,exclusivity_until)
-  values(p_listing,d.acquisition_date,d.exclusive,d.authorization,d.commission_bps,d.exclusivity_until)
-  on conflict(listing_id) do update set acquisition_date=excluded.acquisition_date,exclusive=excluded.exclusive,authorization=excluded.authorization,commission_bps=excluded.commission_bps,exclusivity_until=excluded.exclusivity_until;
+  insert into nucleo.listing_private_management(listing_id,acquisition_date,exclusive,"authorization",commission_bps,exclusivity_until)
+  values(p_listing,d.acquisition_date,d.exclusive,d."authorization",d.commission_bps,d.exclusivity_until)
+  on conflict(listing_id) do update set acquisition_date=excluded.acquisition_date,exclusive=excluded.exclusive,"authorization"=excluded."authorization",commission_bps=excluded.commission_bps,exclusivity_until=excluded.exclusivity_until;
  end if;
  update nucleo.listings set portfolio_revision=portfolio_revision+1,updated_at=now() where id=p_listing;
  insert into nucleo.portfolio_events(listing_id,actor_id,kind,reason,details) values(p_listing,auth.uid(),p_kind,btrim(p_reason),event_details);
@@ -176,7 +176,7 @@ begin
  'assigned_id',l.assigned_membership_id,'assigned_name',(select coalesce(p.display_name,'Membro sem perfil') from nucleo.organization_memberships m left join nucleo.profiles p on p.user_id=m.user_id where m.id=l.assigned_membership_id),
  'modes',jsonb_build_object('available',nucleo.portfolio_mode(p_listing,'listing.publish'),'reserved',nucleo.portfolio_mode(p_listing,'listing.pause'),'unavailable',nucleo.portfolio_mode(p_listing,'listing.pause'),'sold',nucleo.portfolio_mode(p_listing,'listing.mark_sold_rented'),'rented',nucleo.portfolio_mode(p_listing,'listing.mark_sold_rented'),'archived',nucleo.portfolio_mode(p_listing,'listing.archive'),'assignment',nucleo.portfolio_mode(p_listing,'listing.transfer_assignment'),'terms',nucleo.portfolio_mode(p_listing,'listing.edit_terms'),'owner',nucleo.portfolio_mode(p_listing,'listing.manage_owner')),
  'owner',case when owner_access then jsonb_build_object('name',d.owner_name,'phone',d.owner_phone,'email',d.owner_email) else null end,
- 'terms',case when term_access then jsonb_build_object('acquisition_date',d.acquisition_date,'exclusive',d.exclusive,'authorization',d.authorization,'commission_bps',d.commission_bps,'exclusivity_until',d.exclusivity_until) else null end,
+ 'terms',case when term_access then jsonb_build_object('acquisition_date',d.acquisition_date,'exclusive',d.exclusive,'authorization',d."authorization",'commission_bps',d.commission_bps,'exclusivity_until',d.exclusivity_until) else null end,
  'members',case when nucleo.portfolio_mode(p_listing,'listing.transfer_assignment') in ('direct','required') then (select coalesce(jsonb_agg(jsonb_build_object('id',m.id,'name',coalesce(p.display_name,'Membro sem perfil')) order by p.display_name,m.id),'[]'::jsonb) from nucleo.organization_memberships m left join nucleo.profiles p on p.user_id=m.user_id where m.organization_id=l.organization_id and m.state='active') else '[]'::jsonb end,
  'pending',(select jsonb_build_object('id',r.id,'kind',r.kind,'reason',r.reason,'payload',r.payload,'can_decide',nucleo.is_org_owner(l.organization_id) and not exists(select 1 from nucleo.organization_memberships where id=r.requester_member_id and user_id=auth.uid())) from nucleo.portfolio_change_requests r where r.listing_id=p_listing and r.state='pending' and (nucleo.is_org_owner(l.organization_id) or exists(select 1 from nucleo.organization_memberships where id=r.requester_member_id and user_id=auth.uid()))),
  'has_pending',exists(select 1 from nucleo.portfolio_change_requests where listing_id=p_listing and state='pending'),
@@ -332,13 +332,13 @@ revoke all on function public.nucleo_photo_order(uuid),public.nucleo_set_photo_o
 grant execute on function public.nucleo_photo_order(uuid),public.nucleo_set_photo_order(uuid,text[],text[]) to authenticated;
 create or replace view nucleo.public_photo_assets as
  select o.group_id,o.purpose,o.listing_id,o.advertiser_id,s.id as photo_id,s.name as object_name,split_part(s.name,'/',2) as slot,
- row_number() over(partition by o.listing_id order by coalesce(array_position(pref.photo_ids,s.id),100+split_part(s.name,'/',2)::int),s.id) as position
+ row_number() over(partition by o.listing_id order by coalesce(array_position(pref.photo_ids,s.id),100+split_part(s.name,'/',2)::int),s.id) as photo_rank
  from nucleo.public_eligible_offers o
  join storage.objects s on s.bucket_id='nucleo-draft-photos' and s.name like o.listing_id::text||'/%' and s.name ~ '^[0-9a-f-]{36}/(0[1-9]|1[0-9]|2[0-5])$'
  left join nucleo.listing_photo_preferences pref on pref.listing_id=o.listing_id;
 create or replace function nucleo.public_cover_photo(p_group uuid,p_purpose text)
 returns uuid language sql stable security definer set search_path=pg_catalog,nucleo
-as $$ select photo_id from nucleo.public_photo_assets where group_id=p_group and purpose=p_purpose order by position,photo_id limit 1; $$;
+as $$ select photo_id from nucleo.public_photo_assets where group_id=p_group and purpose=p_purpose order by photo_rank,photo_id limit 1; $$;
 create or replace function public.nucleo_public_property(p_group uuid,p_purpose text)
 returns jsonb language sql stable security definer set search_path=pg_catalog,nucleo
 as $$
@@ -356,7 +356,7 @@ as $$
  'offers',(select jsonb_agg(jsonb_build_object('id',advertiser_id,'name',advertiser_name,'price_cents',price_cents,
  'title',title,'description',description,'features',features,'bedrooms',bedrooms,'parking',parking,'area',area_m2,'suites',suites,'bathrooms',bathrooms,'total_area_m2',total_area_m2,
  'condo_cents',condo_cents,'iptu_annual_cents',iptu_annual_cents,'furnishing',furnishing,'condition',condition,'occupancy',occupancy,
- 'photos',(select coalesce(jsonb_agg(a.photo_id order by a.position,a.slot,a.photo_id),'[]'::jsonb) from nucleo.public_photo_assets a where a.listing_id=offers.listing_id))
+ 'photos',(select coalesce(jsonb_agg(a.photo_id order by a.photo_rank,a.slot,a.photo_id),'[]'::jsonb) from nucleo.public_photo_assets a where a.listing_id=offers.listing_id))
  order by advertiser_name,advertiser_id) from offers)) from grouped;
 $$;
 
