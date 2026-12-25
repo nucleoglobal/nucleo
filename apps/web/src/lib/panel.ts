@@ -1,10 +1,10 @@
 export const categoryLabels={apartment:"Apartamento",house:"Casa",townhouse:"Sobrado",land:"Terreno",commercial:"Comercial",rural:"Rural",other:"Outro"} as const;
 export const roleLabels:Record<string,string>={owner:"Proprietário",administrator:"Administrador",manager:"Gerente",agent:"Corretor",assistant:"Assistente",finance:"Financeiro"};
-export const actions={"listing.create":"Cadastrar imóvel","listing.edit_content":"Editar conteúdo","listing.edit_price":"Alterar valor","listing.edit_terms":"Alterar condições","listing.publish":"Publicar anúncio","listing.pause":"Despublicar","listing.mark_sold_rented":"Marcar vendido/alugado","listing.archive":"Arquivar","listing.transfer_assignment":"Alterar responsável"} as const;
+export const actions={"listing.create":"Cadastrar imóvel","listing.edit_content":"Editar conteúdo","listing.edit_price":"Alterar valor","listing.edit_terms":"Alterar condições","listing.publish":"Publicar anúncio","listing.pause":"Despublicar","listing.mark_sold_rented":"Marcar vendido/alugado","listing.archive":"Arquivar","listing.transfer_assignment":"Alterar responsável","listing.manage_owner":"Consultar e editar proprietário"} as const;
 export const scopes={none:"Bloqueado",own:"Apenas próprios",assigned:"Atribuídos",team:"Equipe (modelo futuro)",organization:"Toda a imobiliária"} as const;
 export const modes={direct:"Direto",required:"Exige aprovação",denied:"Bloqueado"} as const;
 export type Org={id:string;name:string;kind:string;state:string;role:string};
-export type Listing={id:string;title:string;category:keyof typeof categoryLabels;purpose:"sale"|"rent";price_cents:number;version:number;updated_at:string;can_edit:boolean;edit_mode:string;pending:boolean;publication_state?:"published"|"moderated"|"pending_internal"|"draft"};
+export type Listing={id:string;title:string;category:keyof typeof categoryLabels;purpose:"sale"|"rent";price_cents:number;version:number;updated_at:string;can_edit:boolean;edit_mode:string;pending:boolean;availability?:Availability;assigned_id?:string;assigned_name?:string;neighborhood?:string|null;city?:string|null;uf?:string|null;management_pending?:boolean;publication_state?:"published"|"moderated"|"pending_internal"|"draft"};
 export type Member={id:string;name:string;role:string;state:string;self:boolean};
 export type PriceRequest={id:string;title:string;old_price_cents:number;proposed_price_cents:number;reason:string;can_approve:boolean;can_reject:boolean};
 export type Policy={action:keyof typeof actions;role:string|null;mode:keyof typeof modes};
@@ -18,3 +18,9 @@ export function parseBRL(input:string):number|null {
 }
 export function money(cents:number){return new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(cents/100);}
 export function isUuid(value:unknown):value is string{return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);}
+
+export const availabilityLabels={available:"Disponível",reserved:"Reservado",unavailable:"Indisponível",sold:"Vendido",rented:"Alugado",archived:"Arquivado"} as const;
+export type Availability=keyof typeof availabilityLabels;
+export type PortfolioFilters={q:string;purpose:string;category:string;availability:string;member:string;min:string;max:string;page:number};
+export type PortfolioResult={total:number;items:Listing[];members:{id:string;name:string}[];counts:Partial<Record<Availability,number>>};
+export type PortfolioDetail={availability:Availability;revision:number;assigned_id:string;assigned_name:string;modes:Record<string,string>;owner:{name:string|null;phone:string|null;email:string|null}|null;terms:{acquisition_date:string|null;exclusive:boolean|null;authorization:string|null;commission_bps:number|null;exclusivity_until:string|null}|null;members:{id:string;name:string}[];pending:{id:string;kind:string;reason:string;payload:Record<string,unknown>;can_decide:boolean}|null;has_pending:boolean;events:{id:string;kind:string;occurred_at:string;reason:string;actor:string;details?:{before?:string;after?:string}}[]};

@@ -44,7 +44,7 @@ export function PropertyFields({details:d}:{details?:IntakeDetails|null}){
  <PropertySection id="descricao" title="Descrição do anúncio" description="Este texto ficará público ao publicar. Não inclua dados pessoais, endereço completo ou informações privadas do proprietário."><Field label="Descrição" wide><textarea name="description" maxLength={10000} rows={7} defaultValue={d?.description} placeholder="Descreva o imóvel, seus ambientes, diferenciais e localização."/></Field></PropertySection>
  </>;
 }
-export function PropertyNav({create=false,photos=true,release=false}:{create?:boolean;photos?:boolean;release?:boolean}){
- const items=[...(create?[["identificacao","Identificação"]]:[]),["localizacao","Localização"],["caracteristicas","Características"],["valores","Valores e condições"],["descricao","Descrição"],...(photos?[["fotos","Fotografias"]]:[]),...(release?[["publicacao","Publicação"]]:[])];
+export function PropertyNav({create=false,photos=true,release=false,management=false,owner=false,terms=false}:{create?:boolean;photos?:boolean;release?:boolean;management?:boolean;owner?:boolean;terms?:boolean}){
+ const items=[...(management?[["gestao","Gestão do imóvel"]]:[]),...(owner?[["proprietario","Proprietário"]]:[]),...(terms?[["angariacao","Angariação"]]:[]),...(management?[["historico","Histórico"]]:[]),...(create?[["identificacao","Identificação"]]:[]),["localizacao","Localização"],["caracteristicas","Características"],["valores","Valores e condições"],["descricao","Descrição"],...(photos?[["fotos","Fotografias"]]:[]),...(release?[["publicacao","Publicação"]]:[])];
  return <nav className="property-navigation" aria-label="Seções da ficha">{items.map(([id,label])=><a key={id} href={"#"+id}>{label}<span aria-hidden="true">›</span></a>)}</nav>;
 }

@@ -18,6 +18,11 @@ export async function intakeAction(_state:State,form:FormData):Promise<State>{
   if(!details||!Number.isSafeInteger(revision)||revision<0)return {message:"Confira os dados do imóvel."};
   const result=await client.rpc("nucleo_save_listing_intake",{p_listing:id,p_revision:revision,p_details:details});
   if(result.error)return {message:"Não foi possível salvar. Confira a permissão, os valores e se a versão ainda está atualizada."};
+ }else if(op==="order"){
+  const expected=String(form.get("expected")??"").split(",").filter(Boolean),slots=String(form.get("slots")??"").split(",").filter(Boolean);
+  if(slots.length>25||expected.length>25||slots.some(s=>!photoSlots.includes(s))||expected.some(s=>!photoSlots.includes(s)))return {message:"Ordem inválida."};
+  const result=await client.rpc("nucleo_set_photo_order",{p_listing:id,p_expected:expected,p_slots:slots});
+  if(result.error)return {message:"As fotos mudaram. Atualize a ficha e tente novamente."};
  }else if(op==="upload"||op==="delete"){
   const slot=String(form.get("slot")??"");if(!photoSlots.includes(slot))return {message:"Posição inválida."};
   const path=id.toLowerCase()+"/"+slot;
@@ -34,5 +39,5 @@ export async function intakeAction(_state:State,form:FormData):Promise<State>{
   }
  }else return {message:"Operação indisponível."};
  revalidatePath("/painel/imoveis/"+id);
- return {success:true,message:op==="save"?"Dados do imóvel salvos.":op==="upload"?"Fotografia privada adicionada.":"Fotografia removida."};
+ return {success:true,message:op==="save"?"Dados do imóvel salvos.":op==="upload"?"Fotografia adicionada.":op==="order"?"Ordem e capa atualizadas.":"Fotografia removida."};
 }

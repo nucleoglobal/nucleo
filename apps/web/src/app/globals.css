@@ -408,3 +408,29 @@ h3 small{font-size:12px;letter-spacing:0;font-weight:400;color:var(--muted);}
   }
   .portal select:not([multiple]):not([size]):focus-visible{outline:2px solid Highlight;outline-offset:2px}
 }
+.portfolio-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.portfolio-summary>div{border:1px solid var(--border);border-radius:10px;padding:14px;background:var(--bg);display:grid;gap:6px}
+.portfolio-summary span,.portfolio-history span{font-size:12px;color:var(--muted)}
+.portfolio-summary strong{font-size:16px;overflow-wrap:anywhere}
+.management-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.management-form fieldset{border:0;padding:0;margin:0;display:grid;gap:14px;min-width:0}
+.management-form fieldset:disabled{opacity:.65}
+.management-form .panel-primary{justify-self:start}
+.portfolio-history{display:grid;gap:0}
+.portfolio-history article{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--border);padding:12px 0;font-size:13px}
+.portfolio-history article:last-child{border:0}
+.portfolio-history article>div{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.portfolio-history article>div:last-child{text-align:right}
+@media(max-width:680px){.management-columns{grid-template-columns:1fr}.portfolio-summary{grid-template-columns:1fr}.portfolio-history article{flex-wrap:wrap}.portfolio-history article>div:last-child{text-align:left}}
+.portfolio-status-tabs{display:flex;gap:8px;overflow-x:auto;padding:5px 0 14px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.portfolio-status-tabs a{white-space:nowrap;padding:8px 12px;display:flex;gap:7px;align-items:center;border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted)}
+.portfolio-status-tabs a[aria-current=page]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.portfolio-status-tabs strong{font-variant-numeric:tabular-nums}
+.portfolio-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.portfolio-filters .property-actions{grid-column:1/-1;justify-content:flex-end}
+@media(max-width:700px){.portfolio-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.portfolio-filters{grid-template-columns:1fr}}
+.photo-order-buttons{display:flex;gap:5px;margin-top:8px;flex-wrap:wrap}
+.photo-order-buttons button{font-size:11px;min-height:32px;padding:6px 9px}
+.photo-order-buttons button:disabled{opacity:.4;cursor:not-allowed}
+@media(min-width:681px){.property-aside{max-height:calc(100svh - 48px);overflow:auto;scrollbar-width:thin}}

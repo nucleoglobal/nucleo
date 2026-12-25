@@ -37,7 +37,7 @@ export async function mutatePanel(_previous:State,form:FormData):Promise<State>{
    rpc="nucleo_panel_set_permission";args={p_org:org,p_member:id,p_action:action,p_scope:scope};
  }else if(op==="policy"){
    const action=field(form,"action"),role=field(form,"role"),mode=field(form,"mode");
-   if(!has(actions,action)||["listing.create","listing.edit_content"].includes(action)||!has(roleLabels,role)||role==="owner"||!has(modes,mode))return {message:"Selecione uma regra válida."};
+   if(!has(actions,action)||["listing.create","listing.edit_content","listing.manage_owner"].includes(action)||!has(roleLabels,role)||role==="owner"||!has(modes,mode))return {message:"Selecione uma regra válida."};
    rpc="nucleo_panel_set_policy";args={p_org:org,p_action:action,p_role:role,p_mode:mode};
  }else return {message:"Operação indisponível."};
  const result=await client.rpc(rpc,args);
