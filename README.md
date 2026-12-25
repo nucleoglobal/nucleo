@@ -109,3 +109,21 @@ O Control disponibiliza indicadores reais, cadastro de organizações,
 identidades administrativas somente para consulta, auditoria de verificações e
 fila de exceções. Delegação de staff, financeiro, IA, recuperação MFA e
 monitoramento completo ainda não implementados. Nenhum domínio real contratado.
+
+### Catálogo local conectado ao Pro
+A migração 011 cria uma projeção pública de anúncios liberados e ainda elegíveis.
+Não duplica a carteira: novos pedidos em estado ready são associados a IDs
+públicos aleatórios e aparecem na consulta; revogação ou revisão que invalide
+a liberação retira a oferta. Agrupamento inicial conservador usa chave privada
+de endereço, CEP, categoria e unidade quando necessária; não agrupa apartamentos
+sem identificação numérica da unidade. Cada anunciante elegível aparece uma
+vez por imóvel/modalidade, com comparação de valores sem destaque pago ou
+reputação fictícia. /demonstracao mantém os exemplos antigos separados.
+A busca usa filtros determinísticos com paginação. Nenhuma IA, API de contato,
+avaliação real ou destaque patrocinado está ativa nesta etapa.
+A projeção exclui rua, número, complemento, códigos postais, descrições livres,
+contatos e fotos privadas. A otimização de novas fotos privadas é feita no
+navegador e novamente no servidor (WebP, remoção de metadados e redução
+proporcional para até 2400 px no maior lado). HEIC depende do navegador.
+As fotos públicas ainda exigem uma esteira de derivação autorizada e revisão
+de conteúdo. Não exponha o servidor local na internet.

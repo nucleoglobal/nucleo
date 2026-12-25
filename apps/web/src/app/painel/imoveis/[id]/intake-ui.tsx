@@ -1,6 +1,7 @@
 "use client";
 import {useActionState,useEffect,useState,type ReactNode} from "react";
 import {intakeAction} from "./actions";
+import {PhotoUpload} from "./photo-upload";
 import {states,photoSlots,type Intake} from "../../../../lib/intake";
 import {money,categoryLabels} from "../../../../lib/panel";
 function Form({id,op,slot,children,label}:{id:string;op:string;slot?:string;children?:ReactNode;label:string}){
@@ -23,7 +24,7 @@ export function IntakeUI({data,slots,photoError,releasePanel}:{data:Intake;slots
  <Field label="Diferenciais e características adicionais"><textarea name="features" maxLength={2000} rows={3} defaultValue={d?.features} placeholder="Sacada, elevador, piscina, face norte..."/></Field>
  <h3 className="intake-heading">Informações comerciais</h3><div className="panel-form-grid"><Field label="Condomínio mensal (R$)"><input name="condo_cents" inputMode="decimal" defaultValue={currency(d?.condo_cents)}/></Field><Field label="IPTU anual (R$)"><input name="iptu_annual_cents" inputMode="decimal" defaultValue={currency(d?.iptu_annual_cents)}/></Field></div>
  <Field label="Descrição"><textarea name="description" maxLength={10000} rows={6} defaultValue={d?.description} placeholder="Descreva o imóvel, seus diferenciais e localização."/></Field></Form>:d?<div className="intake-read"><p>{d.street}, {d.street_number} {d.complement} · {d.neighborhood} · {d.city}/{d.uf}</p><p>{d.area_m2??"—"} m² · {d.bedrooms??"—"} quartos · {d.suites??"—"} suítes · {d.bathrooms??"—"} banheiros · {d.parking??"—"} vagas</p><p>Condomínio: {currency(d.condo_cents)||"—"} · IPTU anual: {currency(d.iptu_annual_cents)||"—"}</p><p>{d.features}</p><p>{d.description}</p></div>:<p className="panel-help">Nenhuma informação complementar cadastrada.</p>}</section>
- <section className="panel-section"><h2>Fotografias privadas</h2><p className="panel-help">{slots.length}/{photoSlots.length} fotos · JPG, PNG ou WebP, até 5 MB por arquivo.</p>{photoError?<p role="alert">Não foi possível consultar as fotografias.</p>:<><div className="intake-photos">{slots.map(slot=><article key={slot}><img alt={"Fotografia "+slot+" do imóvel"} src={"/painel/imoveis/"+data.id+"/foto/"+slot} loading="lazy"/>{data.can_edit&&<Form id={data.id} op="delete" slot={slot} label="Remover fotografia"/>}</article>)}</div>{data.can_edit&&first&&<Form key={first} id={data.id} op="upload" slot={first} label="Adicionar fotografia"><Field label="Selecionar arquivo"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required/></Field></Form>}</>}</section>
+ <section className="panel-section"><h2>Fotografias privadas</h2><p className="panel-help">{slots.length}/{photoSlots.length} fotos · Otimização automática, até 5 MB por imagem processada.</p>{photoError?<p role="alert">Não foi possível consultar as fotografias.</p>:<><div className="intake-photos">{slots.map(slot=><article key={slot}><img alt={"Fotografia "+slot+" do imóvel"} src={"/painel/imoveis/"+data.id+"/foto/"+slot} loading="lazy"/>{data.can_edit&&<Form id={data.id} op="delete" slot={slot} label="Remover fotografia"/>}</article>)}</div>{data.can_edit&&first&&<PhotoUpload key={first} id={data.id} slot={first}/>}</>}</section>
  {releasePanel}
  </div></main>;
 }

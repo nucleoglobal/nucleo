@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {revalidatePath} from "next/cache";
 import {authClient} from "../../../../lib/auth/server";
 import {isUuid} from "../../../../lib/panel";
+import {sanitizePhoto} from "../../../../lib/photo-processing";
 import {parseIntake,photoBucket,photoSlots,photoSignature} from "../../../../lib/intake";
 type State={message:string;success?:boolean};
 export async function intakeAction(_state:State,form:FormData):Promise<State>{
@@ -23,7 +24,9 @@ export async function intakeAction(_state:State,form:FormData):Promise<State>{
   if(op==="upload"){
    const file=form.get("photo");
    if(!(file instanceof File)||file.size===0||file.size>5242880||!photoSignature(new Uint8Array(await file.slice(0,16).arrayBuffer()),file.type))return {message:"Envie uma imagem JPG, PNG ou WebP de até 5 MB."};
-   const result=await client.storage.from(photoBucket).upload(path,file,{contentType:file.type,upsert:false,cacheControl:"0"});
+   let safe:Buffer;
+   try{safe=await sanitizePhoto(new Uint8Array(await file.arrayBuffer()));}catch{return {message:"Não foi possível processar esta fotografia. Tente outra imagem."};}
+   const result=await client.storage.from(photoBucket).upload(path,safe,{contentType:"image/webp",upsert:false,cacheControl:"0"});
    if(result.error)return {message:"Não foi possível enviar. Verifique se a posição está livre e se possui permissão."};
   }else{
    const result=await client.storage.from(photoBucket).remove([path]);

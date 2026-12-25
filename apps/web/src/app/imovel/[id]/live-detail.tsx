@@ -1,0 +1,14 @@
+"use client";
+import {useEffect,useState} from "react";
+import {type CatalogDetail} from "../../../lib/catalog";
+import {categoryLabels,money} from "../../../lib/panel";
+export function LiveDetail({property:p}:{property:CatalogDetail}){
+ const [theme,setTheme]=useState<"dark"|"light">("dark");
+ const [order,setOrder]=useState("price");
+ useEffect(()=>{const t=localStorage.getItem("nucleo-theme");if(t==="dark"||t==="light")setTheme(t);},[]);
+ const offers=[...p.offers].sort((a,b)=>order==="name"?a.name.localeCompare(b.name,"pt-BR"):a.price_cents-b.price_cents||a.name.localeCompare(b.name,"pt-BR"));
+ return <main className="portal" data-theme={theme}><header className="topbar"><a className="brand" href="/"><span className="brand-mark"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></a><a className="header-login" href="/conta">Minha conta</a></header><div className="detail-container"><nav className="detail-breadcrumb"><a href="/">Início</a><span>/</span><a href="/explorar">Explorar</a><span>/</span><span>{p.neighborhood}</span></nav>
+ <div className="detail-heading"><div><p className="section-kicker">{p.purpose==="sale"?"VENDA":"LOCAÇÃO"}</p><h1>{categoryLabels[p.category]} em {p.neighborhood}</h1><p>{p.city}/{p.uf}</p></div></div>
+ <div className="detail-grid"><div><div className="detail-media"><span className="preview-tag">Fotos em preparação</span><div className="detail-buildings" aria-hidden="true"><div/><div/><div/></div><p>As fotografias privadas serão disponibilizadas após processamento seguro.</p></div><section className="detail-info"><h2>Características</h2><div className="detail-spec-grid">{([["Quartos",p.bedrooms],["Vagas",p.parking],["Área",p.area===null?null:p.area+" m²"]] as const).map(([label,value])=><div key={label}><strong>{value??"—"}</strong><span>{label}</span></div>)}</div><p>As informações podem variar entre anunciantes. Dados não informados ou divergentes aparecem sem valor.</p></section></div>
+ <aside className="detail-info catalog-offers"><p className="section-kicker">OFERTAS DISPONÍVEIS</p><h2>{p.advertiser_count>1?"A partir de ":""}{money(p.price_cents)}{p.purpose==="rent"?" / mês":""}</h2><p>{p.advertiser_count} {p.advertiser_count===1?"anunciante":"anunciantes"} para este imóvel.</p><label className="panel-field">Ordenar por<select value={order} onChange={e=>setOrder(e.target.value)}><option value="price">Menor preço</option><option value="name">Nome do anunciante</option></select></label>{offers.map(o=><article className="panel-listing" key={o.id}><div className="listing-line"><div><h3>{o.name}</h3><p>Credencial verificada</p></div><strong>{money(o.price_cents)}</strong></div></article>)}<p className="panel-help">Avaliações verificadas e canais de contato serão integrados. Nenhuma nota ou contato fictício foi atribuído.</p></aside></div></div></main>;
+}

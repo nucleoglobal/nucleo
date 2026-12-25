@@ -1,16 +1,17 @@
-import { notFound } from "next/navigation";
-import { demoProperties } from "../../../lib/demo-search";
-import { findDemoProperty, demoOffersFor } from "../../../lib/demo-offers";
-import { PropertyDetail } from "./property-detail";
-
-export function generateStaticParams() {
-  return demoProperties.map(property=>({id:property.id}));
-}
-export const dynamicParams = false;
-
-export default async function PropertyPage({params}:{params:Promise<{id:string}>}) {
-  const {id}=await params;
-  const property=findDemoProperty(id);
-  if(!property)notFound();
-  return <PropertyDetail property={property} offers={demoOffersFor(property)}/>;
+import {notFound} from "next/navigation";
+import {findDemoProperty,demoOffersFor} from "../../../lib/demo-offers";
+import {PropertyDetail} from "./property-detail";
+import {LiveDetail} from "./live-detail";
+import {publicProperty} from "../../../lib/catalog-server";
+import {isUuid} from "../../../lib/panel";
+export const dynamic="force-dynamic";
+export default async function Page({params,searchParams}:{params:Promise<{id:string}>;searchParams:Promise<{purpose?:string}>}){
+ const {id}=await params;
+ const demo=findDemoProperty(id);
+ if(demo)return <PropertyDetail property={demo} offers={demoOffersFor(demo)}/>;
+ if(!isUuid(id))notFound();
+ const qp=await searchParams;
+ const purpose=qp.purpose==="rent"?"rent":"sale";
+ const property=await publicProperty(id,purpose);if(!property)notFound();
+ return <LiveDetail property={property}/>;
 }
