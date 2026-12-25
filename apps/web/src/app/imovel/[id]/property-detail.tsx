@@ -38,7 +38,7 @@ export function PropertyDetail({property,offers}:{property:DemoProperty;offers:D
     <header className="topbar">
       <Link className="brand" href="/" aria-label="Núcleo, início"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></Link>
       <nav className="navigation" aria-label="Navegação principal"><Link href="/">Busca inteligente</Link><Link href="/explorar">Explorar</Link></nav>
-      <div className="header-actions"><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
+      <div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>
     <div className="detail-container">
       <div className="detail-breadcrumb"><Link href="/explorar">← Explorar imóveis</Link><span aria-hidden="true">/</span><span>{property.neighborhood}</span></div>

@@ -24,7 +24,7 @@ export function Explore() {
     <header className="topbar">
       <a className="brand" href="/" aria-label="Núcleo, início"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></a>
       <nav className="navigation" aria-label="Navegação principal"><a href="/">Busca inteligente</a><a href="/explorar" aria-current="page">Explorar</a></nav>
-      <div className="header-actions"><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
+      <div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>
     <section className="explore-intro" aria-labelledby="explore-title">
       <div className="explore-intro-copy">

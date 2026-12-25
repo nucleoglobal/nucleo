@@ -1,0 +1,21 @@
+import {redirect} from "next/navigation";
+import {authClient} from "../../lib/auth/server";
+import {AuthShell} from "../auth/auth-shell";
+import {AuthForm} from "../auth/auth-form";
+import {logout} from "../auth/actions";
+import {isAccountKind,accountKinds} from "../../lib/auth/registration";
+export const dynamic="force-dynamic";
+export default async function Page({searchParams}:{searchParams:Promise<{saida?:string}>}) {
+  const query=await searchParams;
+  const client=await authClient();
+  if(!client) redirect("/entrar");
+  const {data:{user},error}=await client.auth.getUser();
+  if(error||!user||!user.email_confirmed_at) redirect("/entrar");
+  const registration=await client.rpc("nucleo_my_registration");
+  const signout=<>{query.saida==="erro"&&<p role="alert" className="auth-message">Não foi possível encerrar a sessão. Tente novamente.</p>}<form action={logout}><button className="auth-secondary">Sair da conta</button></form></>;
+  if(registration.error) return <AuthShell title="Minha conta" description="Sua sessão foi autenticada."><p role="alert">Não foi possível consultar seu perfil. Verifique se as migrações do banco foram aplicadas.</p>{signout}</AuthShell>;
+  const profile=registration.data;
+  if(!profile) return <AuthShell title="Bem-vindo ao Núcleo." description="Confirme os dados para ativar seu perfil."><AuthForm mode="complete" configured initial={{name:typeof user.user_metadata.display_name==="string"?user.user_metadata.display_name:"",kind:typeof user.user_metadata.account_preference==="string"?user.user_metadata.account_preference:"",organization:typeof user.user_metadata.organization_preference==="string"?user.user_metadata.organization_preference:""}}/>{signout}</AuthShell>;
+  const kind=isAccountKind(profile.kind)?accountKinds.find(k=>k.value===profile.kind):null;
+  return <AuthShell title="Minha conta" description="Gerencie seu acesso ao Núcleo."><h2>Olá, {String(profile.name)}</h2><div className="auth-account-info"><p>Perfil: <strong>{kind?.label??"Perfil cadastrado"}</strong></p><p>E-mail: {user.email}</p><p className="auth-success">E-mail confirmado</p>{profile.kind!=="consumer"&&<p className="auth-note">Validação profissional pendente. As funções de publicação estão indisponíveis nesta etapa.</p>}</div><a className="auth-primary auth-link-button" href="/">Explorar o portal</a>{signout}</AuthShell>;
+}

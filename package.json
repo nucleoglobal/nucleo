@@ -16,6 +16,10 @@
     "typecheck": "npm run typecheck -w @nucleo/web",
     "test": "node --test tests/integration/*.test.mjs tests/security/*.test.mjs",
     "check": "npm run test && npm run typecheck && npm run build",
-    "db:test": "bash scripts/test-db.sh"
+    "db:test": "bash scripts/test-db.sh",
+    "auth:configure": "node scripts/configure-local-auth.mjs"
+  },
+  "devDependencies": {
+    "supabase": "3.8.0"
   }
 }

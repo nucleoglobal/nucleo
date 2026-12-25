@@ -71,7 +71,7 @@ export function Portal() {
         <button aria-pressed={purpose==="rent"} onClick={()=>{setPurpose("rent");setSearched(false);setSubmitted("");}}>Alugar</button>
         <a href="/explorar" target="_blank" rel="noopener noreferrer">Explorar <span className="nav-external" aria-hidden="true">↗</span><span className="sr-only"> (abre em nova aba)</span></a>
       </nav>
-      <div className="header-actions"><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
+      <div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>
     <section className="hero" aria-labelledby="hero-title">
       <div className="orbital" aria-hidden="true"><div/><div/><div/><div/><span/></div>
