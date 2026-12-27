@@ -16,13 +16,19 @@
     "start": "npm run start -w @nucleo/web",
     "typecheck": "npm run typecheck -w @nucleo/web && npm run typecheck -w @nucleo/control",
     "test": "node --test tests/integration/*.test.mjs tests/security/*.test.mjs",
-    "check": "npm run test && npm run typecheck && npm run build && npm run control:build",
+    "check": "npm run test && npm run typecheck && node scripts/check-builds.mjs",
     "db:test": "bash scripts/test-db.sh",
     "auth:configure": "node scripts/configure-local-auth.mjs",
     "control:dev": "npm run dev -w @nucleo/control",
     "control:build": "npm run build -w @nucleo/control",
     "control:bootstrap": "node scripts/bootstrap-control.mjs",
-    "media:configure": "node scripts/configure-local-media.mjs"
+    "flow:configure": "node scripts/configure-local-flow.mjs",
+    "media:configure": "node scripts/configure-local-media.mjs",
+    "db:apply": "npm run db:test && supabase migration up",
+    "flow:connect": "bash scripts/connect-local-flow.sh",
+    "maps:configure": "bash scripts/configure-local-maps.sh",
+    "maps:sync": "node scripts/map-geocode-worker.mjs",
+    "maps:worker": "node scripts/map-geocode-worker.mjs --watch"
   },
   "devDependencies": {
     "supabase": "3.8.0"

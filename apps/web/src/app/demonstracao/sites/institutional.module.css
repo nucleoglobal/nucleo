@@ -1,0 +1,22 @@
+/* Component-scoped presentation, shared by all property-site models. */
+.front, .back { transition: transform .35s ease-in-out; }
+.visual:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 5px; border-radius: 16px; }
+.visual, .visual:hover, .visual:active, .card > div {
+  transform: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .front, .back { transition: none; }
+}
+.card a:hover { text-decoration: underline !important; }
+.card .call:hover { text-decoration: none !important; }
+.card a:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; }
+.headerPhone { font-variant-numeric: tabular-nums; flex-shrink: 0; }
+@media (max-width: 760px) {
+  .headerPhone.headerPhone { font-size: 12px; padding: 10px; gap: 0; }
+}
+@media (max-width: 390px) {
+  .headerPhone { margin-left: auto; }
+}

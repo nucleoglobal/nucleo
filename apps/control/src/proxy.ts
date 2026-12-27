@@ -18,4 +18,4 @@ export async function proxy(request:NextRequest){
  await client.auth.getUser();
  return response;
 }
-export const config={matcher:["/entrar","/mfa","/dashboard/:path*"]};
+export const config={matcher:["/entrar","/mfa","/dashboard/:path*","/avaliacoes/:path*"]};

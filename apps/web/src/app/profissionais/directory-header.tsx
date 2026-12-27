@@ -1,0 +1,3 @@
+import {CreditMenu} from "../components/credit-menu";
+import {NucleoIcon} from "../../../../../packages/ui/icons";
+export function DirectoryHeader(){return <header className="topbar"><a className="brand" href="/" aria-label="Núcleo, início">núcleo<span className="brand-dot">.</span></a><nav className="navigation" aria-label="Navegação principal"><a href="/avaliar">Avaliar meu imóvel</a><CreditMenu/><a href="/profissionais" aria-current="page">Encontrar profissionais</a><a href="/explorar">Explorar</a></nav><a className="header-login" href="/conta"><NucleoIcon name="crm" size={17}/> Minha conta</a></header>}

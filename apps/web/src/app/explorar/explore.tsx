@@ -7,22 +7,22 @@ import { PropertyCard } from "../property-card";
 const options = [{value:"all",label:"Todos"},{value:"sale",label:"Comprar"},{value:"rent",label:"Alugar"}] as const;
 
 export function Explore() {
-  const [theme,setTheme]=useState<"dark"|"light">("dark");
+  const [theme,setTheme]=useState<"dark"|"light">("light");
   const [purpose,setPurpose]=useState<ExplorePurpose>("all");
   const [region,setRegion]=useState("all");
   const { featured, regular, count }=exploreDemo(purpose,region);
   useEffect(()=>{
-    const stored=localStorage.getItem("nucleo-theme");
+    const stored=localStorage.getItem("nucleo-portal-theme");
     if(stored==="dark"||stored==="light")setTheme(stored);
   },[]);
   function changeTheme(){
     const next=theme==="dark"?"light":"dark";
     setTheme(next);
-    localStorage.setItem("nucleo-theme",next);
+    localStorage.setItem("nucleo-portal-theme",next);
   }
-  return <main className="portal explore-page" data-theme={theme}>
+  return <main className="portal public-portal explore-page" data-theme={theme}>
     <header className="topbar">
-      <a className="brand" href="/" aria-label="Núcleo, início"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></a>
+      <a className="brand" href="/" aria-label="Núcleo, início">núcleo<span className="brand-dot">.</span></a>
       <nav className="navigation" aria-label="Navegação principal"><a href="/">Busca inteligente</a><a href="/explorar" aria-current="page">Explorar</a></nav>
       <div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>

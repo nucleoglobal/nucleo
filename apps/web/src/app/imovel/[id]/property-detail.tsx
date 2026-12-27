@@ -9,7 +9,7 @@ const brl=new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL",maximum
 const ratingFormat=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
 
 export function PropertyDetail({property,offers}:{property:DemoProperty;offers:DemoOffer[]}) {
-  const [theme,setTheme]=useState<"dark"|"light">("dark");
+  const [theme,setTheme]=useState<"dark"|"light">("light");
   const [sort,setSort]=useState<OfferSort>("reputation");
   const [saved,setSaved]=useState(false);
   const [message,setMessage]=useState("");
@@ -18,13 +18,13 @@ export function PropertyDetail({property,offers}:{property:DemoProperty;offers:D
   const minPrice=Math.min(...offers.map(offer=>offer.price));
   const storageKey=`nucleo-demo-favorite-${property.id}`;
   useEffect(()=>{
-    const stored=localStorage.getItem("nucleo-theme");
+    const stored=localStorage.getItem("nucleo-portal-theme");
     if(stored==="dark"||stored==="light")setTheme(stored);
     setSaved(localStorage.getItem(storageKey)==="1");
   },[storageKey]);
   function changeTheme(){
     const next=theme==="dark"?"light":"dark";
-    setTheme(next);localStorage.setItem("nucleo-theme",next);
+    setTheme(next);localStorage.setItem("nucleo-portal-theme",next);
   }
   function save(){
     const next=!saved;
@@ -34,9 +34,9 @@ export function PropertyDetail({property,offers}:{property:DemoProperty;offers:D
     setMessage(next?"Salvo neste navegador, como demonstração.":"Removido dos favoritos deste navegador.");
   }
   const selected=offers.find(offer=>offer.id===selectedOffer);
-  return <main className="portal detail-page" data-theme={theme}>
+  return <main className="portal public-portal detail-page" data-theme={theme}>
     <header className="topbar">
-      <Link className="brand" href="/" aria-label="Núcleo, início"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></Link>
+      <Link className="brand" href="/" aria-label="Núcleo, início">núcleo<span className="brand-dot">.</span></Link>
       <nav className="navigation" aria-label="Navegação principal"><Link href="/">Busca inteligente</Link><Link href="/explorar">Explorar</Link></nav>
       <div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><span className="demo-label"><i/> Ambiente de teste</span><button className="theme-button" onClick={changeTheme} aria-label={theme==="dark"?"Ativar tema claro":"Ativar tema escuro"}>{theme==="dark"?"☀":"☾"}</button></div>
     </header>

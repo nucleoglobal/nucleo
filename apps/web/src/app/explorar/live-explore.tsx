@@ -1,22 +1,55 @@
 "use client";
-import {useEffect,useState} from "react";
-import {type CatalogResult,type CatalogRegion,type CatalogFilters,catalogHref} from "../../lib/catalog";
-import {categoryLabels,money} from "../../lib/panel";
+import {CreditMenu} from "../components/credit-menu";
+import {NucleoIcon} from "../../../../../packages/ui/icons";
+
+import {useEffect,useState,useRef} from "react";
+import {type CatalogResult,type CatalogRegion} from "../../lib/catalog";
+import {intentLabels,type SearchIntent} from "../../lib/search-intent";
+import {exploreHref,type ExploreFilters} from "../../lib/explore-filters";
+import {requestFlowSearch} from "../../lib/flow-search-client";
+import {PublicSearchFilters} from "../public-search-filters";
+import {FavoritesPanel} from "../favorites";
+import {VoiceSearch} from "../demonstracao/sites/voice-search";
+import {PropertyMapView} from "./property-map-view";
 import {CatalogCard} from "../catalog-card";
-export function LiveExplore({result,regions,purpose,q,location,page,filters}:{result:CatalogResult|null;regions:CatalogRegion[];purpose:"sale"|"rent"|"all";q:string;location:string;page:number;filters:Partial<CatalogFilters>}){
- const [theme,setTheme]=useState<"dark"|"light">("dark");
- useEffect(()=>{const t=localStorage.getItem("nucleo-theme");if(t==="light"||t==="dark")setTheme(t);},[]);
- function toggle(){const t=theme==="dark"?"light":"dark";setTheme(t);localStorage.setItem("nucleo-theme",t);}
+
+function SearchIcon(){return <NucleoIcon name="search" size={21}/>;}
+export function LiveExplore({result,regions,filters,page,intent,flowToken,mapStyleUrl,initialMap}:{result:CatalogResult|null;regions:CatalogRegion[];filters:ExploreFilters;page:number;intent:SearchIntent;flowToken?:string;mapStyleUrl:string|null;initialMap:boolean}){
+ const [theme,setTheme]=useState<"dark"|"light">("light");
+ const [view,setView]=useState<"list"|"map">(initialMap?"map":"list");
+ const [draft,setDraft]=useState(filters);
+ const [filtersOpen,setFiltersOpen]=useState(false);
+ const [pending,setPending]=useState(false);const lock=useRef(false);
+ async function search(){if(lock.current)return;lock.current=true;setPending(true);const token=draft.query.trim()===filters.query?flowToken:await requestFlowSearch(draft.query);const href=exploreHref(draft,1,token);window.location.assign(href+((href.includes("?")?"&":"?")+"view="+view));}
+ useEffect(()=>{const t=localStorage.getItem("nucleo-portal-theme");if(t==="light"||t==="dark")setTheme(t);},[]);
+ function changeView(next:"list"|"map"){const url=new URL(window.location.href);if(next==="map"&&page>1){url.searchParams.delete("page");url.searchParams.set("view","map");window.location.assign(url);return;}setView(next);if(next==="map")url.searchParams.set("view","map");else url.searchParams.set("view","list");window.history.replaceState(window.history.state,"",url);}
+ function toggle(){const t=theme==="dark"?"light":"dark";setTheme(t);localStorage.setItem("nucleo-portal-theme",t);}
+ function field<K extends keyof ExploreFilters>(k:K,v:ExploreFilters[K]){setDraft(f=>({...f,[k]:v}));}
  const total=result?.total??0,items=result?.items??[],last=Math.ceil(total/24);
- const [highlightRegion,setHighlightRegion]=useState("all");
- const recognized=[filters.category?categoryLabels[filters.category]:null,filters.location,filters.bedrooms!==null&&filters.bedrooms!==undefined?filters.bedrooms+"+ quartos":null,filters.parking!==null&&filters.parking!==undefined?filters.parking+"+ vagas":null,filters.price?"Até "+money(filters.price):null].filter(Boolean);
- return <main className="portal explore-page" data-theme={theme}>
- <header className="topbar"><a className="brand" href="/" aria-label="Núcleo, início"><span className="brand-mark" aria-hidden="true"><i/><i/><i/></span>núcleo<span className="brand-dot">.</span></a><nav className="navigation" aria-label="Navegação principal"><a href="/">Buscar</a><a href="/explorar" aria-current="page">Explorar</a></nav><div className="header-actions"><a className="header-login" href="/conta">Minha conta</a><button className="theme-button" aria-label="Alternar tema" onClick={toggle}>{theme==="dark"?"☀":"☾"}</button></div></header>
- <section className="explore-intro"><div><p className="section-kicker">PORTAL NÚCLEO</p><h1>Encontre seu próximo imóvel.</h1><p>Ofertas liberadas por anunciantes verificados.</p></div><div className="purpose-switch" aria-label="Modalidade">{(["all","sale","rent"] as const).map(v=><a key={v} aria-current={purpose===v?"page":undefined} href={catalogHref({purpose:v,query:q,location})}>{v==="all"?"Todos":v==="sale"?"Comprar":"Alugar"}</a>)}</div></section>
- <section className="explore-section catalog-filters"><form method="get" action="/explorar" className="catalog-filter-form"><input type="hidden" name="purpose" value={purpose}/><label>Busca por texto<input name="q" defaultValue={q} placeholder="Apartamento no Água Verde até 900 mil" maxLength={400}/></label><label>Região<input name="location" defaultValue={location} placeholder="Bairro, cidade ou UF" maxLength={200}/></label><button className="panel-primary">Buscar</button></form>{q&&<p className="panel-help">{recognized.length?"Filtros reconhecidos: "+recognized.join(" · "):"Não foram reconhecidos filtros específicos."} A busca ainda funciona por regras, não por IA. Critérios não reconhecidos não são aplicados.</p>}</section>
- <section className="explore-section featured-section"><div className="explore-section-heading"><div><h2>Imóveis em destaque</h2><p className="explore-subtitle">Destaques por região.</p></div><div className="region-filter"><label htmlFor="regions">Região dos destaques</label><select id="regions" value={highlightRegion} onChange={e=>setHighlightRegion(e.target.value)}><option value="all">Todas as regiões</option>{regions.map(r=><option key={r.neighborhood+r.city+r.uf} value={r.neighborhood+", "+r.city+", "+r.uf}>{r.neighborhood} · {r.city}/{r.uf}</option>)}</select></div></div><div className="empty"><p>Nenhum destaque real definido{highlightRegion==="all"?".":" para "+highlightRegion+"."}</p><p>Os anúncios comuns seguem disponíveis abaixo.</p></div></section>
- <section className="explore-section regular-section"><div className="explore-section-heading"><div><h2>Imóveis disponíveis</h2><p className="explore-subtitle">Compare os anunciantes no mesmo imóvel quando houver correspondência.</p></div><span className="result-count">{result?total+" imóveis":"Indisponível"}</span></div>
- {result===null?<div className="empty"><h3>Catálogo temporariamente indisponível</h3><p>Confira a conexão e tente novamente.</p></div>:items.length?<div className="property-grid">{items.map(p=><CatalogCard key={p.id+p.purpose} property={p}/>)}</div>:<div className="empty"><h3>Nenhum imóvel nesta seleção</h3><p>Altere os filtros ou aguarde a liberação de novos imóveis pelo Pro.</p><a href="/explorar" className="panel-secondary">Limpar filtros</a></div>}
- {last>1&&<nav className="catalog-pagination" aria-label="Paginação">{page>1&&<a className="panel-secondary" href={catalogHref({purpose,query:q,location,page:page-1})}>Anterior</a>}<span>Página {page} de {last}</span>{page<last&&<a className="panel-secondary" href={catalogHref({purpose,query:q,location,page:page+1})}>Próxima</a>}</nav>}
- <p className="prototype-note"></p></section><footer className="site-footer"><span>núcleo.</span><span>Ambiente local</span></footer></main>;
+ const recognized=intentLabels(intent);
+ const hasFilters=!!(filters.query||filters.location||filters.category||filters.beds||filters.parking||filters.suites||filters.area||filters.maxPrice||filters.purpose!=="all");
+ return <main className={"portal public-portal explore-page explore-v2"+(view==="map"?" explore-map-mode":"")+(filtersOpen?" explore-filters-open":"")} data-theme={theme}>
+  <header className="topbar"><a className="brand" href="/" aria-label="Núcleo, início">núcleo<span className="brand-dot">.</span></a><nav className="navigation" aria-label="Navegação principal"><a href="/">Buscar</a><CreditMenu/><a href="/profissionais">Encontrar profissionais</a><a href="/explorar" aria-current="page">Explorar</a></nav><div className="header-actions"><FavoritesPanel intent={intent}/><a className="header-login" href="/conta">Minha conta</a><button className="theme-button" aria-label="Alternar tema" onClick={toggle}><NucleoIcon name={theme==="dark"?"sun":"moon"} size={20}/></button></div></header>
+  <div className="explore-shell">
+   <section className="explore-search-zone" aria-label="Pesquisa de imóveis">
+    <div className="explore-page-title"><h1>Encontre seu próximo imóvel<span>.</span></h1><p>Explore por região, escolha seus filtros ou descreva o imóvel que procura.</p></div>
+    {view==="map"&&<button className="explore-mobile-filter-toggle panel-secondary" type="button" aria-expanded={filtersOpen} aria-controls="explore-search-form" onClick={()=>setFiltersOpen(v=>!v)}><NucleoIcon name="filters" size={19}/>{filtersOpen?"Fechar filtros":"Pesquisar e filtrar"}</button>}
+    <form id="explore-search-form" className="explore-search-box" method="get" action="/explorar" onSubmit={e=>{e.preventDefault();void search();}}>
+     <div className="explore-search-top">
+      <div className="explore-purpose" role="group" aria-label="Finalidade">{(["all","sale","rent"] as const).map(p=><button type="button" key={p} aria-pressed={draft.purpose===p} onClick={()=>field("purpose",p)}>{p==="all"?"Todos":p==="sale"?"Comprar":"Alugar"}</button>)}</div>
+      <div className="explore-conversation"><SearchIcon/><input aria-label="Descreva o imóvel" name="q" placeholder="Ex.: Apartamento no Batel com 3 quartos…" value={draft.query} onChange={e=>field("query",e.target.value)} maxLength={400}/><VoiceSearch onText={v=>field("query",v.slice(0,400))}/></div>
+      <button className="explore-search-submit" type="submit" disabled={pending}><SearchIcon/>{pending?"Buscando…":"Buscar imóveis"}</button>
+     </div>
+     <PublicSearchFilters draft={draft} regions={regions} field={field}/>
+    </form>
+    {hasFilters&&<div className="explore-applied" aria-label="Filtros aplicados">{recognized.map((s,i)=><span key={s+i}>{s}</span>)}<a href="/explorar">Limpar filtros</a></div>}
+    {filters.query&&intent.empty&&<p className="explore-notice">Revise a descrição ou escolha os filtros desejados.</p>}
+   </section>
+   <section className="explore-inventory" aria-label="Resultados">
+    <div className="explore-results-head"><div><h2>{hasFilters?"Resultados da busca":"Imóveis disponíveis"}</h2><p role="status">{result?total+" "+(total===1?"imóvel encontrado":"imóveis encontrados"):"Não foi possível carregar os imóveis"}</p></div><div className="nucleo-view-switch" role="group" aria-label="Visualização"><button type="button" aria-pressed={view==="list"} onClick={()=>changeView("list")}>Lista</button><button type="button" aria-pressed={view==="map"} onClick={()=>changeView("map")}>Mapa</button></div></div>
+    {view==="map"?<PropertyMapView style={mapStyleUrl} intent={intent} initial={result} initialPage={page} region={intent.locations.length===1&&filters.location&&regions.some(r=>filters.location===r.city+", "+r.uf||filters.location===r.neighborhood+", "+r.city+", "+r.uf)?filters.location+", Brasil":intent.locations.length===1&&items[0]?[items[0].neighborhood,items[0].city,items[0].uf,"Brasil"].join(", "):""}/>:result===null?<div className="explore-empty"><SearchIcon/><h3>Não foi possível carregar os imóveis</h3><p>Tente novamente em instantes.</p><a href={exploreHref(filters,page,flowToken)}>Tentar novamente</a></div>:items.length?<div className="property-grid explore-listings">{items.map(p=><CatalogCard key={p.id+p.purpose} property={p} exploration/>)}</div>:<div className="explore-empty"><SearchIcon/><h3>Nenhum imóvel encontrado</h3><p>Experimente outra região ou ajuste os filtros.</p><a href="/explorar">Ver todos os imóveis</a></div>}
+    {view==="list"&&last>1&&<nav className="catalog-pagination" aria-label="Paginação">{page>1&&<a className="panel-secondary" href={exploreHref(filters,page-1,flowToken)+(exploreHref(filters,page-1,flowToken).includes("?")?"&":"?")+"view=list"}>Anterior</a>}<span>Página {page} de {last}</span>{page<last&&<a className="panel-secondary" href={exploreHref(filters,page+1,flowToken)+(exploreHref(filters,page+1,flowToken).includes("?")?"&":"?")+"view=list"}>Próxima</a>}</nav>}
+   </section>
+  </div><footer className="site-footer"><span>núcleo.</span><span>© 2026 Núcleo</span></footer>
+ </main>;
 }

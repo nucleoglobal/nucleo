@@ -1,0 +1,18 @@
+import type {Metadata} from "next";
+import {canonical,publicPageRobots} from "../../lib/seo";
+import {publicDirectory} from "../../lib/catalog-server";
+import {directoryKind,directoryPage,directoryHref} from "../../lib/directory";
+import {scoreLabel} from "../../lib/reputation";
+import {DirectoryAvatar} from "./directory-avatar";
+import {DirectoryHeader} from "./directory-header";
+export async function generateMetadata({searchParams}:{searchParams:Promise<{kind?:string;q?:string;page?:string}>}):Promise<Metadata>{const q=await searchParams;return {title:"Encontrar profissionais | Núcleo",description:"Encontre imobiliárias e corretores autônomos verificados e conheça seus imóveis e avaliações.",robots:publicPageRobots(!q.q&&(!q.kind||q.kind==="all")&&(!q.page||q.page==="1")),alternates:{canonical:canonical("/profissionais")}};}
+export const dynamic="force-dynamic";
+export default async function Page({searchParams}:{searchParams:Promise<{kind?:string;q?:string;page?:string}>}){
+ const params=await searchParams,kind=directoryKind(params.kind),q=(params.q??"").trim().slice(0,160),page=directoryPage(params.page),data=await publicDirectory(kind,q,page);
+ return <main className="portal public-portal directory-page"><DirectoryHeader/><div className="directory-shell"><div className="directory-heading"><h1>Encontre seu próximo <em>profissional.</em></h1><p>Conheça imobiliárias e corretores autônomos, suas avaliações e seu portfólio de imóveis.</p></div>
+ <form className="directory-search" method="get"><input type="hidden" name="kind" value={kind}/><label className="sr-only" htmlFor="directory-q">Buscar profissionais</label><input id="directory-q" name="q" defaultValue={q} placeholder="Nome, cidade, bairro ou CRECI" maxLength={160}/><button className="panel-primary">Buscar</button></form>
+ <nav className="directory-tabs" aria-label="Tipo de profissional">{([["all","Todos"],["company","Imobiliárias"],["independent","Corretores autônomos"]]).map(([k,label])=><a key={k} aria-current={kind===k?"page":undefined} href={directoryHref(k,q)}>{label}</a>)}</nav>
+ <div className="directory-results-head"><h2>Profissionais <span>{data?.total??"—"}</span></h2><p>Reputação · avaliações verificadas</p></div>
+ {!data?<div className="empty"><h3>Não foi possível carregar os profissionais</h3><p>Tente novamente em instantes.</p></div>:data.items.length?<div className="directory-grid">{data.items.map(p=><article className="directory-card" key={p.id}><div className="directory-card-heading"><DirectoryAvatar name={p.name} logoId={p.logo_id}/><div><h3><a href={"/profissionais/"+p.id}>{p.name}</a></h3><p>{p.kind==="company"?"Imobiliária":"Corretor autônomo"} · {p.uf}</p><small>CRECI {p.creci_number} · Verificado</small></div></div><div className="directory-meta"><div><strong className="directory-score">{p.count?"★ "+scoreLabel(p.average):"Sem avaliações"}</strong><small>{p.count} avaliações</small></div><div><strong>{p.properties}</strong><small>Imóveis publicados</small></div></div><a className="panel-secondary" href={"/profissionais/"+p.id}>Ver perfil e imóveis <span aria-hidden="true">→</span></a></article>)}</div>:<div className="empty"><h3>Nenhum profissional encontrado</h3><p>Experimente outra busca.</p></div>}
+ {data&&data.total>24&&<nav className="catalog-pagination" aria-label="Paginação">{page>1&&<a className="panel-secondary" href={directoryHref(kind,q,page-1)}>Anterior</a>}<span>Página {page} de {Math.ceil(data.total/24)}</span>{page*24<data.total&&<a className="panel-secondary" href={directoryHref(kind,q,page+1)}>Próxima</a>}</nav>}</div><footer className="site-footer"><span>núcleo.</span><span>© 2026 Núcleo</span></footer></main>
+}

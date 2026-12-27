@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync,statSync} from "node:fs";
+const src=(p)=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
+test("credit menu opens the two real destinations and remains after search navigation",()=>{
+ const menu=src("apps/web/src/app/components/credit-menu.tsx");
+ const page=src("apps/web/src/app/credito/page.tsx");
+ assert.match(menu,/href="\/credito\/financiamento"/);
+ assert.match(menu,/href="\/credito\/garantia"/);
+ assert.match(page,/id="financiamento"/);
+ assert.match(page,/id="garantia"/);
+ assert.match(menu,/aria-expanded=\{open\}/);
+ assert.match(menu,/e.key==="Escape"/);
+ const home=src("apps/web/src/app/portal.tsx");
+ assert.ok(home.indexOf("<CreditMenu/>")<home.indexOf('href="/avaliar">Avaliar meu imóvel'));
+ assert.match(home,/portal-nav-left[\s\S]*?<CreditMenu\/>[\s\S]*?<a className="brand"[\s\S]*?portal-nav-right/);
+ assert.ok(home.indexOf("<CreditMenu/>")<home.indexOf('href="/profissionais">Encontrar profissionais'));
+ assert.ok(home.indexOf("<CreditMenu/>")<home.indexOf('<a href={live?"/explorar"'));
+ assert.ok(home.indexOf("{live&&creditBanner}")>home.indexOf('id="resultados"'));
+ assert.doesNotMatch(home,/import\s*\{CreditBanner\}/);
+ assert.match(src("apps/web/src/app/page.tsx"),/creditBanner=\{<CreditBanner\/>\}/);
+ const banner=src("apps/web/src/app/components/credit-banner.tsx");
+ assert.match(banner,/src="\/credit\/home-equity-lifestyle.webp"/);
+ assert.match(banner,/href="\/credito"/);
+ assert.match(src("apps/web/src/app/credito/[produto]/page.tsx"),/home-equity-lifestyle\.webp/);
+ const size=statSync(new URL("../../apps/web/public/credit/home-equity-lifestyle.webp",import.meta.url)).size;
+ assert.ok(size>0&&size<600000,"Banner must be optimized for the web");
+});

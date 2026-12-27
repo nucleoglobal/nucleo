@@ -1,0 +1,61 @@
+/* Panorama's structural styles travel with the shared gallery component, not the route. */
+.hero.hero {
+  grid-template-columns: minmax(0,1fr);
+  min-height: clamp(610px, 74vh, 860px);
+  align-items: center;
+  justify-items: start;
+  padding: clamp(32px,4vw,64px) var(--site-gutter);
+}
+.hero .media {
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--site-hero);
+}
+.hero .media::after {
+  background: linear-gradient(90deg,rgba(7,18,14,.26),transparent 72%);
+  z-index: 2;
+}
+.hero .media :global(.demo-hero-photo) {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  border-radius: 0;
+}
+.hero .card {
+  justify-self: start;
+  align-self: center;
+  background: var(--site-panel);
+  padding: clamp(24px,3vw,36px);
+  border-radius: 20px;
+  gap: 18px;
+  box-shadow: 0 16px 55px rgba(10,25,20,.22);
+}
+.hero .card :global(.demo-hero-copy) { padding:0; margin:0; gap:10px; }
+.hero .card :global(.demo-hero-copy h1) { font-size:clamp(30px,3.3vw,46px); letter-spacing:-.045em; line-height:1.1; }
+.hero .card :global(.demo-hero-copy p) { font-size:15px; line-height:1.5; }
+.hero .card :global(.demo-search) {
+  position:static; width:100%; max-width:none; min-width:0;
+  padding:0; margin:0; border:0; box-shadow:none; background:transparent; gap:14px;
+}
+.hero .card :global(.demo-search-top) { display:none; }
+.hero .card :global(.demo-search-filters) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.hero .card :global(.demo-search-filters label:first-child) { grid-column:auto; }
+.hero .card :global(.demo-location-filter), .hero .card :global(.demo-search-submit) { grid-column:1/-1; }
+.hero .card :global(.demo-search-submit) { width:100%; min-width:0; }
+.hero .card :global(.demo-query-field input) { font-size:16px; }
+.hero .card :global(.demo-search-filters select), .hero .card :global(.demo-location-input) { height:52px; font-size:16px; min-width:0; }
+.hero .card :global(.demo-voice) { min-width:0; padding:10px 14px; }
+:global(.demo-website.device-mobile) .hero.hero { padding:24px 18px 28px; min-height:0; }
+:global(.demo-website.device-mobile) .hero .card { margin-top:140px; padding:20px; }
+@media (max-width:780px) {
+  .hero.hero { min-height:0; padding:24px 18px 28px; justify-items:start; }
+  .hero .card { margin-top:140px; padding:20px; }
+  .hero .card :global(.demo-hero-copy h1) { font-size:32px; }
+}
+@media (max-width:420px) {
+  .hero .card :global(.demo-search-filters) { grid-template-columns:minmax(0,1fr); }
+  .hero .card :global(.demo-hero-copy h1) { font-size:29px; }
+  .hero .card :global(.demo-voice) { font-size:13px; padding:10px 9px; }
+  .hero .card :global(.demo-search-symbol) { display:none; }
+}

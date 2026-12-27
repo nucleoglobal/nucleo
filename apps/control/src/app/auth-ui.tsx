@@ -2,7 +2,7 @@
 import {useActionState,type ReactNode} from "react";
 import {enroll,login,logout,verify,type State} from "./actions";
 const initial:State={message:""};
-export function ControlBrand(){return <div className="brand"><span className="brand-mark"><i/><i/><i/></span><span>núcleo<span className="dot">.</span><small>control</small></span></div>;}
+export function ControlBrand(){return <div className="brand"><span>núcleo<span className="dot">.</span><small>control</small></span></div>;}
 export function AuthShell({children}:{children:ReactNode}){
  return <main className="auth-layout"><aside className="auth-identity"><ControlBrand/><div className="auth-art" aria-hidden="true"><i/><i/><i/><span/></div><div className="identity-copy"><h1>Controle da plataforma.</h1><p>Administração restrita. Acesso exclusivo a identidades autorizadas.</p></div></aside><section className="auth-content">{children}</section></main>;
 }

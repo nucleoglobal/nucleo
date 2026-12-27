@@ -28,11 +28,13 @@ Não há integração com fornecedores, banco real, dados de clientes, hospedage
 Gerenciador de pacotes: npm workspaces adotado provisoriamente porque pnpm não está instalado no ambiente. Qualquer alteração deverá ser registrada e manter lockfile reproduzível.
 
 ### Testes de banco (descartável)
-Com Docker Desktop em execução, na raiz:
+Com Docker Desktop em execução, na raiz (somente validação):
 
 ```sh
 npm run db:test
 ```
+
+Para aplicar migrações locais com uma trava de segurança, use `npm run db:apply`. Esse comando primeiro executa toda a suíte em um banco descartável e só aplica migrações locais se todos os testes passarem. O runner informa o arquivo exato em caso de falha e retorna código de erro. A CI também executa a suíte SQL.
 
 O comando pode baixar a imagem PostgreSQL 16 caso não exista localmente. Cria uma instância temporária sem portas expostas nem dados reais e remove seu projeto exclusivo ao final. Usa um shim **somente para testes** de auth.uid() e roles; isso valida RLS PostgreSQL, não autenticação Supabase real. A migração oficial está em supabase/migrations. Não aplique o shim em projetos Supabase. Integração Auth real, implantação/segredos e políticas granulares ainda pendentes.
 

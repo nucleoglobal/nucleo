@@ -67,3 +67,33 @@ export async function moderateListing(_state:State,form:FormData):Promise<State>
  revalidatePath("/dashboard");
  return {success:true,message:"Oferta retirada do portal. O motivo foi registrado."};
 }
+
+export async function updateFlowPolicy(_state:State,form:FormData):Promise<State>{
+ const c=await controlClient();if(!c)return fail;const identity=await getControlIdentity(c);
+ if(identity?.role!=="founder"||identity.aal!=="aal2")return {message:"Acesso não autorizado."};
+ const values=["revision","included","attempts"].map(k=>val(form,k));if(values.some(v=>!/^\d{1,12}$/.test(v)))return {message:"Confira os limites."};
+ const [revision,included,attempts]=values.map(Number);
+ if(!Number.isSafeInteger(revision)||revision<1||included>1000000||attempts>1000000)return {message:"Confira os limites."};
+ const r=await c.rpc("nucleo_control_flow_policy",{p_revision:revision,p_enabled:val(form,"enabled")==="yes",p_included:included,p_attempts:attempts});
+ if(r.error)return {message:"Não foi possível salvar a política. Atualize e tente novamente."};
+ revalidatePath("/dashboard");return {message:"Política atualizada.",success:true};
+}
+export async function grantFlowCredits(_state:State,form:FormData):Promise<State>{
+ const c=await controlClient();if(!c)return fail;const identity=await getControlIdentity(c);
+ if(identity?.role!=="founder"||identity.aal!=="aal2")return {message:"Acesso não autorizado."};
+ const org=val(form,"org"),raw=val(form,"credits"),reason=val(form,"reason"),credits=Number(raw);
+ if(!/^[0-9a-f-]{36}$/.test(org)||!/^\d{1,7}$/.test(raw)||credits<1||credits>1000000||reason.length<3||reason.length>250)return {message:"Confira os dados."};
+ const r=await c.rpc("nucleo_control_flow_grant",{p_org:org,p_credits:credits,p_reason:reason});
+ if(r.error)return {message:"Não foi possível conceder os créditos."};revalidatePath("/dashboard");return {message:"Créditos concedidos.",success:true};
+}
+
+export async function updatePublicSearchPolicy(_state:State,form:FormData):Promise<State>{
+ const c=await controlClient();if(!c)return fail;const identity=await getControlIdentity(c);
+ if(identity?.role!=="founder"||identity.aal!=="aal2")return {message:"Acesso não autorizado."};
+ const values=["revision","monthly","hourly","daily"].map(k=>val(form,k));if(values.some(v=>!/^\d{1,12}$/.test(v)))return {message:"Confira os limites."};
+ const [revision,monthly,hourly,daily]=values.map(Number);
+ if(!Number.isSafeInteger(revision)||revision<1||monthly>1000000||hourly>1000||daily>10000)return {message:"Confira os limites."};
+ const r=await c.rpc("nucleo_control_search_policy",{p_revision:revision,p_enabled:val(form,"enabled")==="yes",p_monthly:monthly,p_hourly:hourly,p_daily:daily});
+ if(r.error)return {message:"Não foi possível salvar a política. Atualize e tente novamente."};
+ revalidatePath("/dashboard");return {message:"Política da busca atualizada.",success:true};
+}

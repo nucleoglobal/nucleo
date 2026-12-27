@@ -59,6 +59,10 @@ Para cada item: criar branch ou checkpoint local, revisar requisitos, implementa
 | D08 | P1 | CSV/Excel, sincronização e integração API | D07 | Mapeamento aprovado; erros por item; feed incompleto não apaga estoque |
 | D09 | P0 | Carteira, qualidade, exclusividade/autorizações e fila interna | D02,D04 | Busca e filtros por escopo, estados reais, aprovação configurável |
 | D10 | P0 | Gate imóveis | D01–D07,D09 | Importação sintética, agrupamento/reversão, RLS e publicação passam |
+| D11 | P0 | Hub de integração com portais externos: adaptadores, configuração e escolha de anúncios | D06,D07,A09 | Contratos e documentação por portal; credenciais por organização; seleção explícita, feed/API autorizado |
+| D12 | P0 | Sincronização de anúncios e retirada, fila, status e diagnóstico por canal | D11,D04 | Preços, fotos, disponibilidade, remoção, retries idempotentes, falhas visíveis, sem apagar estoque por erro de fornecedor |
+| D13 | P0 | Recepção multicanal de leads no Núcleo Flow e CRM | D11,G02 | Origem, anunciante, evento idempotente, autenticação do canal, autorização e isolamento; roteamento sem duplicação |
+| D14 | P0 | Homologação das integrações prioritárias | D11–D13 | Integração real autorizada no escopo aprovado; publicação, atualização, retirada e recepção de leads onde disponível; lista de portais homologados |
 
 ## 6. Marco E — Portal e busca inteligente
 
@@ -72,6 +76,10 @@ Para cada item: criar branch ou checkpoint local, revisar requisitos, implementa
 | E06 | P1 | Favoritos, pesquisas salvas e alertas opt-in | A07,E03 | Dados próprios; revogação/opt-out e privacidade |
 | E07 | P1 | SEO de páginas úteis, sitemap, metadata e otimização | E02,E03 | Apenas conteúdo válido indexável, sem duplicação vazia; canonical apropriado |
 | E08 | P0 | Gate portal | E01–E05 | E2E, mobile, acessibilidade, sem dados privados, teste nominal de busca |
+| E09 | P0 | Site próprio integrado por imobiliária, identidade e domínio/subdomínio | D06,C04,B03,J01 | Configuração autorizada, identidade e contatos próprios; verificação de domínio, tenant correto e cache isolado |
+| E10 | P0 | Catálogo, busca, fichas de imóveis e SEO do site da imobiliária | E09,E01,E03 | Somente ofertas públicas autorizadas da organização; atualização e retirada sincronizadas, responsividade e SEO |
+| E11 | P0 | Formulários e contato do site próprio integrados ao Núcleo Flow | E09,G01,G02 | Origem e roteamento corretos, autorização do usuário, antiabuso e ausência de vazamento entre imobiliárias |
+| E12 | P0 | Homologação do site próprio | E09–E11 | Testes de domínio, isolamento, mídia/cache, atualização, retirada e conversão de leads; site funcional no piloto comercial |
 
 ## 7. Marco F — Inteligência imobiliária
 
@@ -133,7 +141,7 @@ Para cada item: criar branch ou checkpoint local, revisar requisitos, implementa
 | J03 | P0 | Selecionar fontes de dados, workers, mapas e monitoramento | F02,A09,J01 | Contratos/licenças, custos e limites confirmados |
 | J04 | P0 | Operação piloto privada com parceiros autorizados | I08,J02,J03 | Termos/privacidade, suporte, onboarding e ferramentas base funcionando |
 | J05 | P0 | Validar qualidade e metas de aquisição/uso | J04 | Consumidores, estoque único, bugs, custo IA, conversão e retenção medidos |
-| J06 | P0 | Lançamento público regional controlado | J05 | Critérios técnicos/comerciais aprovados; sem riscos críticos; suporte e alertas |
+| J06 | P0 | Lançamento público regional controlado | J05,D14,E12 | Critérios técnicos/comerciais aprovados; sem riscos críticos; suporte e alertas |
 | J07 | P1 | Aquisição orgânica e programa de indicação ativo | J06,E07,H04 | Páginas úteis indexáveis e recompensas antifraude validadas |
 | J08 | P2 | Expansão regional, lançamentos especializados e serviços futuros | J06,J05 | Nova região/vertical validada e dependências comerciais/regulatórias satisfeitas |
 
@@ -148,3 +156,28 @@ Nota: gates representam checkpoints, não uma obrigação de lançar todo P1 ant
 - Decisões pendentes: nome/domínio, custos e políticas finais dos benefícios, fonte autorizada de dados/CRECI, provedor de mapa/voz/worker, política de privacidade, retenção, licenças, fornecedor de cobrança, evidências de desempenho. Não bloquear desenvolvimento local com mocks quando decisão externa ainda não é necessária.
 
 Nenhum item foi executado por este documento. Próxima ação concreta: **A01 — inicialização do workspace e repositório local**, sem publicação, sem contas pagas e sem credenciais reais.
+
+### Checkpoint comercial
+Na apresentação, demonstrar a integração CRM + portal + Flow + sites próprios como proposta central do Núcleo. Ambição: ser referência de qualidade e busca imobiliária em Curitiba e reduzir gradualmente a dependência de vários portais pagos. Preservar integrações externas e liberdade de escolha, validar a economia e qualidade de leads via piloto antes de promessas comerciais.
+
+### Priorização de 25/12/2026
+- Avaliação pública: protocolo de recebimento; estimativa interna, retorno posterior pelo Núcleo.
+- G07–G08: próxima etapa, reputação verificada com moderação e prevenção de abuso.
+- Atendimento: WhatsApp manual a partir do telefone do lead autorizado; não desenvolver chatbot automático.
+- G05 (compatibilização inteligente) e homologação de portais externos: adiados.
+
+### Checkpoint reputação
+Módulo 043 implementa G07–G08 com avaliações vinculadas à interação real no CRM, perfis públicos com média e distribuição, classificação ajustada, resposta e denúncia, fila compacta exclusiva do fundador MFA. Validação: testes automatizados de código e builds dos dois aplicativos; suíte SQL 43 cobre elegibilidade, identidade do autor, duplicidade, moderação e retirada. Aplicar apenas após execução bem-sucedida do db:test local; homologação de interface com dados reais ainda pendente.
+
+## SEO e aquisição orgânica (requisito de lançamento)
+
+Implementar e homologar a política de SEO do portal antes de lançamento público; prioridade permanente. Ver [SEO e aquisição orgânica](../architecture/seo.md). Não indexar ambientes locais, contas, CRM ou Núcleo Control.
+
+### Busca geográfica
+Fase 1: mapa de imóveis na página Explorar, coordenadas públicas aproximadas, revisão por profissional, integração aos filtros e Flow. Ver docs/architecture/property-map.md. Portões de lançamento: homologação SQL, SDK local, chave restrita, licença comercial adequada e cobertura Curitiba. Fase 2: PostGIS, pesquisa por polígono, agregações escaláveis, cobertura de geocodificação, pontos de interesse e satélite.
+
+### Priorização de 26/12/2026
+- Concluir homologação geográfica com catálogo de teste isolado, dispositivos físicos e cobertura de localização dos imóveis; preservar opção de publicação sem endereço preciso.
+- Evoluir busca geográfica com seleção de regiões no mapa, pinos agrupados, controle de custo e opção de satélite após validação do fornecedor comercial.
+- Próximas verticais de negócio: captação de Home Equity e financiamento, com consentimento, pipeline segregado no Control, responsáveis, histórico e mensuração de conversão. Não presumir bancos contratados, aprovação de crédito ou comissões realizadas.
+- Antes do piloto: domínio e HTTPS, notificações transacionais, políticas de privacidade, recuperação de conta, testes de permissões, observabilidade, backup/restauração e SEO conforme gates de produção.

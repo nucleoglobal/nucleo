@@ -1,0 +1,7 @@
+architecture.webp — imagem ilustrativa gerada para o Núcleo com ImageGen; não representa um imóvel anunciado.
+Prompt: Use case: ads-marketing. Asset type: premium Brazilian real estate financial services site banner photograph, landscape 3:2; editorial architecture photography. A beautifully designed modern Brazilian house in a leafy Curitiba residential neighborhood, contemporary pale limestone, warm timber, full-height glazing, a welcoming living room lit softly inside, striking refined architecture with landscaping and mature trees, realistic afternoon light, calm sophisticated atmosphere. Architectural subject centered for responsive crop, realistic photographic textures, eye-level slightly wide framing, no people, no letters, no logos, no graphics, no watermark. Looks like a commissioned high-end architecture editorial, NOT an overly glossy 3D render.
+
+home-equity-explainer.webp — imagem ilustrativa aprovada pelo usuário, gerada pelo ImageGen a partir da versão anterior. Brief: casa brasileira de padrão comum, benefícios potenciais de juros e prazos, sem venda do imóvel, e finalidades de construção/reforma, viagem e investimento no negócio. Tipografia reta e paleta creme, madeira e violeta.
+
+
+home-equity-lifestyle.webp — fotografia editorial ilustrativa original gerada com ImageGen para o Núcleo. Brief: casal brasileiro conversando e sorrindo um para o outro em casa confortável, luz natural, tons neutros quentes e violeta discreto, sem textos ou infográficos. Não representa clientes reais.

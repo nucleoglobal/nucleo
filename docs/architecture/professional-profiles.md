@@ -1,0 +1,5 @@
+# Perfil pessoal
+
+Minha conta apresenta nome de exibição existente e uma foto circular opcional. A foto é pessoal, não substitui a logomarca da imobiliária. JPEG, PNG e WebP de até 5 MB são decodificados e regenerados como WebP quadrado de 512 px, sem metadados; o bucket é privado, restrito ao caminho do usuário autenticado. A rota autenticada também reprocessa a imagem antes de servir.
+
+O nome atual não é alterado durante uma solicitação pendente. Corretores com gerente ativo atribuído precisam da autorização do gerente de sua equipe, via sino de notificações; o gerente de outra equipe não pode ver nem decidir. Sem gerente ativo, a alteração é imediata. Como o nome é global à conta, se houver gerentes em mais de uma imobiliária todos os responsáveis atuais precisam aprovar. A autorização é reavaliada no momento da decisão, inclusive após transferências. Recusa ou cancelamento não alteram o nome atual. A API de cadastro inicial não sobrescreve um perfil existente e a política RLS impede a alteração direta por corretores gerenciados. Solicitações e decisões do fluxo são registradas.

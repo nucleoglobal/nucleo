@@ -60,6 +60,18 @@ Módulos profissionais: carteira e qualidade de anúncios; gestão de clientes e
 
 Match automático entre comprador e estoque autorizado. Antes de publicar uma angariação, sugerir compradores da carteira compatíveis. Quando um comprador ingressa, sugerir imóveis pertinentes. Comparações interempresas não expõem carteiras privadas. Explicações da correspondência e tratamento de informações ausentes.
 
+### 5.1. Integração com portais e site próprio — requisitos obrigatórios (decisão aprovada em 25/12/2026)
+
+**Integração com portais externos.** O Núcleo Pro deve ser a fonte de cadastro e gestão do estoque da imobiliária, permitindo selecionar os anúncios e enviá-los aos portais contratados e autorizados, incluindo Chaves na Mão, Imóvelweb, ZAP, Viva Real e OLX como candidatos prioritários. A lista final e a modalidade (XML, API, webhook ou outro canal oficial) dependem de documentação, homologação e condições comerciais de cada parceiro. Sincronizar alterações de valores, características, mídia, disponibilidade e retirada de anúncios, com status por canal, histórico de envio, reprocessamento e alertas de falhas. Receber leads dos canais compatíveis no CRM/Núcleo Flow com origem, anunciante, consentimento e deduplicação, sem encaminhamento indevido. Planos de outros portais são independentes; não prometer publicação ou integração antes da validação comercial e técnica.
+
+**Site próprio integrado por imobiliária.** Cada imobiliária deve poder ter seu próprio site, com identidade visual, marca, contatos e, quando autorizado e configurado, domínio próprio. O site usa a carteira pública autorizada daquela organização, sincronizada com o Núcleo Pro; alterações e despublicações não exigem recadastro. Oferecer busca, filtros, fichas de imóveis, formulários e contato comercial, responsividade, SEO e encaminhamento de leads ao Núcleo Flow/CRM respeitando o modo de atendimento da organização. Nunca expor dados internos de imóveis, proprietários, clientes ou negociações externas. Isolar organizações inclusive em domínio, cache, mídia, páginas e formulários; verificar titularidade/configuração do domínio antes de ativar. Não vincular a marca da imobiliária obrigatoriamente à identidade visual do portal geral.
+
+Ambos são requisitos essenciais do produto, não opcionais no roadmap. Implementação modular e homologação progressiva, com testes de isolamento, sincronização, retirada de anúncios, recepção de leads e falhas de fornecedores. O lançamento comercial deve ter os dois módulos funcionais no escopo inicial homologado; ampliação de portais e modelos de site ocorre progressivamente. Preços, número de templates e portais efetivamente disponíveis no lançamento ainda não foram definidos.
+
+### 5.2. Experiência de inteligência integrada — padrão de produto
+     
+Flow é uma capacidade nativa do Núcleo, não um componente técnico a ser configurado pelo usuário. Interfaces públicas e profissionais não devem informar nomes de provedores, chaves, modelos, estados de conexão da IA ou mensagens de infraestrutura. Quando uma ação não puder ser concluída, apresentar uma mensagem objetiva e discreta, sem simular sucesso; manter o diagnóstico técnico e a observabilidade no servidor e na operação interna. Demonstrações de imóveis fictícios continuam claramente identificadas. Não afirmar que uma ação de IA foi realizada quando não houve execução.
+
 ## 6. Confiança, reputação e publicação
 
 Verificação de imobiliária (CNPJ, registro CRECI jurídico, representante autorizado, contatos) e corretor (identidade, registro profissional, contatos). Priorizar fontes oficiais disponíveis e automação; não presumir existência de API de consulta. Exceção de validação encaminhada para análise.
@@ -108,7 +120,7 @@ Portal conversacional com voz, texto e fotos em destaque; painel profissional ac
 
 1. Fundação: arquitetura, repositório, ambientes, autenticação, papéis, migrações, segurança, testes.
 2. Portal: design system, busca, páginas de imóvel, fotos, filtros, mapa, responsividade.
-3. Núcleo Pro: onboarding e habilitação, cadastro de carteira, XML/CSV, publicação e qualidade.
+3. Núcleo Pro: onboarding e habilitação, cadastro de carteira, XML/CSV, publicação e qualidade; integrações autorizadas com portais externos e site próprio integrado por imobiliária (requisitos obrigatórios).
 4. Inteligência: pesquisa por voz/texto, avaliação com dados autorizados, conteúdo, deduplicação.
 5. Relacionamento: perfis, reputação, atendimento direto/inteligente, match.
 6. Monetização: benefícios, créditos, limites, planos e indicação.
@@ -128,3 +140,35 @@ Antes de iniciar programação em produção: consolidar PRD, modelo lógico de 
 ## 13. Registro de alterações
 
 v0.1: anunciantes profissionais; v0.2: freemium; v0.3: venda e locação; v0.4: duas modalidades de atendimento; v0.5: agrupamento e reputação; v0.6–0.7: avaliação e dados híbridos; v0.8–0.9: CRM modular, verificação e publicação automatizada; v1.0: lançamento controlado; v1.1: infraestrutura; v1.2: IA independente; v1.3: identidade adaptativa; v1.4–1.5: crescimento e indicação por créditos/benefícios. Nenhum código ou ambiente de produção foi criado nesta consolidação.
+
+### Busca e decisão do comprador
+O portal e os sites das imobiliárias terão busca por texto e voz, seleção de favoritos e comparação de imóveis. O motor consulta apenas ofertas públicas elegíveis e respeita o escopo de cada site. A análise apresenta compatibilidade com as preferências declaradas, evidências e dados ausentes, sem priorizar um anunciante pela classificação. Etapa inicial: critérios estruturados e favoritos locais; evolução: Flow semântico e sincronização com conta.
+
+### Limites da inteligência pública e profissional
+Busca pública por IP verificado na infraestrutura, identificador HMAC (sem IP bruto no ledger), 15 tentativas em 24 horas, 6 por hora e teto mensal global ajustável pelo fundador. Usuários em rede compartilhada podem dividir a cota; intenção de oferecer franquia por conta cadastrada posteriormente. Filtros, favoritos, paginação e consulta de imóveis não consomem IA. Imobiliárias têm franquia profissional por organização, inicialmente 100 operações concluídas ao mês, ajustável no Control, independentemente do número de corretores; buscas de compradores não consomem franquia profissional. Proposta de módulo futuro: 20 gerações de descrição ao mês com até três versões por geração, revisão humana e sem publicação automática. Custos monitorados de forma separada por finalidade.
+
+### Tese comercial para a apresentação de lançamento
+**Um CRM completo, um portal imobiliário de referência e a inteligência que conecta os dois.** A ambição do Núcleo é tornar-se o melhor portal imobiliário de Curitiba para compradores e imobiliárias, com experiência de busca superior, carteira integrada, relacionamento com clientes e inteligência operacional no mesmo ecossistema. A redução da dependência de múltiplos portais pagos é um objetivo comercial: a imobiliária cadastra e gere sua carteira uma vez, publica no Núcleo e pode manter canais externos durante a transição, sem obrigatoriedade de abandonar seus contratos. A proposta deve enfatizar economia potencial de tempo e investimento, qualidade e rastreabilidade da publicação, leads qualificados, busca inteligente, sites próprios e gestão em uma plataforma. Não prometer liderança, volume de leads, posição em portais ou redução de despesa antes de medir resultados do piloto. Demonstrar, com dados reais autorizados, integração, atualização/retirada de oferta, conversão, custo por lead e experiência de uso.
+
+### Flow — descrição do anúncio (035)
+Franquia de 20 gerações por mês por imobiliária, compartilhada pelos profissionais autorizados, com três sugestões por geração. Único indicador no Núcleo Pro: contador junto ao botão Gerar descrição, na seção de descrição do imóvel. A escolha preenche o texto editável, sem salvar ou publicar automaticamente. Consumo separado contabilmente, monitorado no Control, e sem exposição de dados privados ao provedor.
+
+### Pilar comercial — geração de oportunidades de angariação pelo portal
+A avaliação gratuita com atendimento é uma porta de entrada para proprietários que desejam conhecer o valor de mercado de seus imóveis. A proposta comercial é gerar demanda nos dois lados: compradores e proprietários com potencial intenção de venda ou locação. O Núcleo captura a solicitação voluntária, com conta confirmada e aceite explícito do atendimento antes do resultado, e centraliza oportunidades autorizadas no Control. A operação poderá atender diretamente ou encaminhar a parceiros do Núcleo Pro mediante autorização específica e fluxo auditado; não há livre comercialização de dados pessoais. Este é um dos principais pontos da apresentação do projeto, juntamente com CRM + portal + sites próprios, redução da dependência externa e transparência das integrações. Validar conversão, qualidade das oportunidades e consentimento em piloto antes de prometer volume de angariações.
+
+### Decisão de escopo — 25/12/2026
+Portal público: a solicitação de avaliação gera confirmação de recebimento ("Em breve enviaremos a avaliação"), sem disponibilizar cálculo imediato. A análise comparativa permanece interna no Control; a ferramenta profissional do CRM mantém o relatório. O envio posterior será realizado pela operação do Núcleo; não há promessa de envio automático. Contato no CRM: somente botão manual de WhatsApp com telefone disponível e autorizado, sem chatbot ou mensagem automática. Próximo módulo: reputação baseada em contas e interações comprovadas, com moderação; compatibilização inteligente entre compradores e imóveis e homologação dos portais externos ficam para depois. Padrão de campos monetários: pt-BR com agrupamento de milhares durante a digitação e centavos explícitos nos valores financeiros; metragem, quantidades, CEP, telefone, códigos e anos não recebem agrupamento automático.
+
+Control: arquivamento e restauração de avaliações pelo fundador com MFA, auditados e sem eliminar registros ou fotografias. Solicitações revogadas não podem ser reabertas nem aparecer na fila de arquivados.
+
+### Reputação — módulo 043
+- Agência: uma avaliação por conta confirmada por organização, vinculada exclusivamente a interesse enviado pelo portal. Elegível após registro de atendimento ou após 24h sem resposta. Profissional: uma avaliação por conta por vínculo profissional, somente com primeiro atendimento registrado pelo próprio profissional no CRM. Vínculos atuais e anteriores com a organização impedem autoavaliação.
+- Nota de 1 a 5, comentário opcional. Publicação condicionada à revisão do Control, sem interferência comercial. Autor público identificado genericamente como cliente do Núcleo; não publicar nome, contato, ID de lead ou endereço. Limites básicos e moderação não substituem operação antifraude.
+- Ordenação das ofertas pelo índice ajustado (prior de cinco avaliações com nota 3,5), contagem como desempate, seguida de preço e nome; ofertas sem avaliações depois das avaliadas, sem nota artificial. Nota média real e número de opiniões são públicos; amostra inferior a cinco é sinalizada. Usuário pode ordenar por menor preço ou por nome. Anúncios premium não interferem na reputação.
+- Direito de resposta: proprietário/administrador responde pela empresa; profissional avaliado responde pela própria avaliação. Resposta também moderada. Denúncias não removem automaticamente comentários; decisões fundamentadas, reversíveis e auditadas pelo fundador autenticado em dois fatores. Autor pode retirar sua avaliação; retirada não é reversível pelo Control.
+- Perfis públicos: organização com credencial vigente, profissionais vinculados com avaliações publicadas. A nota do profissional é separada da imobiliária. Não implicar certificação individual de CRECI por vínculo com empresa.
+- Control: uma aba Reputação, filtros de pendentes, denúncias, publicadas, ocultadas/retiradas e todas; busca paginada, detalhe expansível e decisão com fundamento. Sem acesso às informações de contato neste módulo. Sem copiar avaliações de outros portais.
+
+## SEO — requisito permanente de crescimento
+
+A arquitetura do portal deve permitir descoberta orgânica por finalidade, região, tipo e imóvel real, com URLs canônicas, sitemap e medição via Search Console. Curitiba é a primeira cidade; Top 3 é objetivo comercial, não promessa. A indexação depende de homologação do domínio de produção. Ver [política técnica de SEO](../architecture/seo.md).

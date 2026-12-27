@@ -31,6 +31,8 @@ begin
  if (public.nucleo_portfolio_search(org,'','rent')->>'total')::int<>0 then raise exception 'purpose mismatch';end if;
  insert into storage.objects(bucket_id,name) values('nucleo-draft-photos',listing::text||'/01'),('nucleo-draft-photos',listing::text||'/02');
  perform public.nucleo_set_photo_order(listing,array['01','02'],array['02','01']);
+ perform set_config('nucleo.test.expected_cover',(select id::text from storage.objects where bucket_id='nucleo-draft-photos' and name=listing::text||'/02'),true);
+ perform set_config('nucleo.test.expected_second',(select id::text from storage.objects where bucket_id='nucleo-draft-photos' and name=listing::text||'/01'),true);
  if public.nucleo_photo_order(listing) is distinct from array['02','01'] then raise exception 'photo order failed';end if;
  begin perform public.nucleo_set_photo_order(listing,array['02','01'],array['02','02']);raise exception 'duplicate slot accepted';exception when invalid_parameter_value then null;end;
  perform set_config('nucleo.test.portfolio_listing',listing::text,true);
@@ -58,7 +60,8 @@ begin
  if (item->>'price_cents')::bigint<>42000000 then raise exception 'price not synchronized';end if;
  detail:=public.nucleo_public_property((item->>'id')::uuid,'sale');
  if detail::text not like '%Descrição atualizada%' or detail::text like '%Titular confidencial%' or detail::text like '%private@example.test%' or detail::text like '%commission_bps%' then raise exception 'public/private projection failed';end if;
- if item->>'cover_photo' is distinct from detail->'offers'->0->'photos'->>0 then raise exception 'cover order missing';end if;
+ if item->>'cover_photo' is distinct from current_setting('nucleo.test.expected_cover') then raise exception 'catalog cover differs from selected slot';end if;
+ if detail->>'cover_photo' is distinct from item->>'cover_photo' or detail->'offers'->0->'photos' is distinct from jsonb_build_array(current_setting('nucleo.test.expected_cover'),current_setting('nucleo.test.expected_second')) then raise exception 'cover order missing';end if;
  if has_function_privilege(current_user,'public.nucleo_portfolio_detail(uuid)','EXECUTE') then raise exception 'anonymous private access';end if;
 end $$;
 reset role;

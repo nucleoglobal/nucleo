@@ -1,6 +1,8 @@
 import {categoryLabels} from "./panel.ts";
-export type CatalogProperty={id:string;purpose:"sale"|"rent";category:keyof typeof categoryLabels;neighborhood:string;city:string;uf:string;bedrooms:number|null;parking:number|null;area:number|null;price_cents:number;advertiser_count:number;released_at:string;cover_photo?:string|null};
-export type CatalogOffer={id:string;name:string;price_cents:number;title?:string;description?:string;features?:string;suites?:number|null;bathrooms?:number|null;total_area_m2?:number|null;condo_cents?:number|null;iptu_annual_cents?:number|null;furnishing?:string|null;condition?:string|null;occupancy?:string|null;photos?:string[];bedrooms?:number|null;parking?:number|null;area?:number|null};
+export type PublicAddress={street:string;street_number:string;postal_code:string|null;neighborhood:string;city:string;uf:string};
+export function formatPublicAddress(a:PublicAddress){return [a.street+", "+a.street_number,a.neighborhood,a.city+"/"+a.uf,a.postal_code?"CEP "+a.postal_code.replace(/^(\d{5})(\d{3})$/,"$1-$2"):null].filter(Boolean).join(" · ");}
+export type CatalogProperty={address?:PublicAddress;id:string;purpose:"sale"|"rent";category:keyof typeof categoryLabels;neighborhood:string;city:string;uf:string;bedrooms:number|null;parking:number|null;area:number|null;price_cents:number;advertiser_count:number;released_at:string;cover_photo?:string|null;matched_offer_id?:string;mentions?:string[];title?:string|null;suites?:number|null};
+export type CatalogOffer={address?:PublicAddress;id:string;name:string;price_cents:number;title?:string;description?:string;features?:string;condo_amenities?:string[];condo_other?:string;suites?:number|null;bathrooms?:number|null;total_area_m2?:number|null;condo_cents?:number|null;iptu_annual_cents?:number|null;furnishing?:string|null;condition?:string|null;occupancy?:string|null;photos?:string[];bedrooms?:number|null;parking?:number|null;area?:number|null};
 export type CatalogDetail=CatalogProperty&{offers:CatalogOffer[]};
 export type CatalogResult={total:number;items:CatalogProperty[]};
 export type CatalogRegion={city:string;neighborhood:string;uf:string};
