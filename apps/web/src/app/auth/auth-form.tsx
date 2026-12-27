@@ -3,14 +3,14 @@ import {useActionState,useState} from "react";
 import {accountKinds,isAccountKind,type AccountKind} from "../../lib/auth/registration";
 import {login,signup,completeRegistration} from "./actions";
 
-export function AuthForm({mode,configured,initial,confirmationError=false,passwordChanged=false,localMail=false,next}:{mode:"login"|"signup"|"complete";configured:boolean;initial?:{name?:string;kind?:string;organization?:string};confirmationError?:boolean;passwordChanged?:boolean;localMail?:boolean;next?:string}) {
+export function AuthForm({mode,configured,initial,confirmationNotice,passwordChanged=false,localMail=false,next}:{mode:"login"|"signup"|"complete";configured:boolean;initial?:{name?:string;kind?:string;organization?:string};confirmationNotice?:string;passwordChanged?:boolean;localMail?:boolean;next?:string}) {
   const [kind,setKind]=useState<AccountKind>(isAccountKind(initial?.kind)?initial.kind:"consumer");
   const [state,action,pending]=useActionState(mode==="login"?login:mode==="signup"?signup:completeRegistration,{message:""});
   const signupMode=mode==="signup",personal=mode!=="login";
   const title=mode==="login"?"Entre na sua conta":signupMode?"Crie sua conta":"Complete seu perfil";
   return <><h2>{title}</h2>
     {!configured&&<p className="auth-message" role="status">A autenticação está temporariamente indisponível.</p>}
-    {confirmationError&&<p className="auth-message" role="alert">Não foi possível confirmar o e-mail. Utilize o link mais recente no mesmo navegador em que realizou o cadastro.</p>}
+    {confirmationNotice&&<p className="auth-message" role="status">{confirmationNotice}</p>}
     {passwordChanged&&<p className="auth-message auth-success" role="status">Senha atualizada. Entre com sua nova senha.</p>}
     {state.message&&<p className={"auth-message"+(state.success?" auth-success":"")} role="status">{state.message}</p>}
     {state.success&&localMail&&<a className="auth-mail-link" href="http://127.0.0.1:54324" target="_blank" rel="noreferrer">Abrir caixa de e-mails de teste ↗</a>}

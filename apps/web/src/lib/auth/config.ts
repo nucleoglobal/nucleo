@@ -16,3 +16,17 @@ export function platformOrigin(configured=process.env.NUCLEO_PUBLIC_ORIGIN, mode
 }
 export function authReturnTarget(next:unknown):string|undefined{return next==="avaliar"||next==="credito/financiamento"||next==="credito/garantia"||typeof next==="string"&&/^profissionais\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(next)?String(next):undefined;}
 export function authDestination(next:unknown){const target=authReturnTarget(next);return target?"/"+target:next==="redefinir"?"/redefinir-senha":"/conta";}
+
+// Confirmation and session creation are distinct. A failed callback must not claim
+// the email is unconfirmed (or confirmed) without a verified session.
+export function authCallbackFallback(next:unknown,recovery=false):string {
+ const query=new URLSearchParams({confirmacao:recovery?"recuperacao":"continuar"});
+ const target=authReturnTarget(next);
+ if(target&&!recovery)query.set("next",target);
+ return "/entrar?"+query.toString();
+}
+export function authCallbackNotice(status:unknown):string|undefined {
+ if(status==="recuperacao")return "Não foi possível abrir a recuperação de senha. Solicite um novo link em Esqueci minha senha.";
+ if(status==="continuar"||status==="erro")return "Para continuar, entre com seu e-mail e a senha cadastrada. Se o acesso não funcionar, utilize o link mais recente recebido por e-mail no mesmo navegador em que iniciou a solicitação.";
+ return undefined;
+}

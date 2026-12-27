@@ -1,6 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
 import {authClient} from "../../../lib/auth/server";
-import {platformOrigin,authDestination} from "../../../lib/auth/config";
+import {platformOrigin,authDestination,authCallbackFallback} from "../../../lib/auth/config";
 import {recoveryCookie,recoveryLifetime,recoveryProof} from "../../../lib/auth/recovery";
 export async function GET(request:NextRequest) {
  const origin=platformOrigin();
@@ -13,7 +13,7 @@ export async function GET(request:NextRequest) {
   if(!error&&data.session){
    if("redirectType" in data&&data.redirectType==="recovery"){
     const proof=recoveryProof(data.session.access_token);
-    if(!proof){await client.auth.signOut({scope:"local"});return NextResponse.redirect(origin+"/entrar?confirmacao=erro",{headers});}
+    if(!proof){await client.auth.signOut({scope:"local"});return NextResponse.redirect(origin+authCallbackFallback(undefined,true),{headers});}
     const response=NextResponse.redirect(origin+"/redefinir-senha",{headers});
     response.cookies.set(recoveryCookie,proof,{httpOnly:true,sameSite:"lax",secure:origin.startsWith("https:"),path:"/redefinir-senha",maxAge:recoveryLifetime});
     return response;
@@ -21,5 +21,5 @@ export async function GET(request:NextRequest) {
    if(next!=="redefinir")return NextResponse.redirect(origin+authDestination(next),{headers});
   }
  }
- return NextResponse.redirect(origin+"/entrar?confirmacao=erro",{headers});
+ return NextResponse.redirect(origin+authCallbackFallback(next),{headers});
 }

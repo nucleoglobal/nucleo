@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {platformOrigin,authDestination} from "../../apps/web/src/lib/auth/config.ts";
+import {platformOrigin,authDestination,authCallbackFallback,authCallbackNotice} from "../../apps/web/src/lib/auth/config.ts";
 const read=p=>readFileSync(new URL("../../"+p,import.meta.url),"utf8");
 test("production authentication uses only a trusted configured HTTPS origin",()=>{
  assert.equal(platformOrigin(undefined,"development"),"http://localhost:3000");
@@ -43,4 +43,19 @@ test("public indexing is explicit and fake demo listings are unavailable in prod
  assert.equal(publicIndexing("development","true"),false);
  assert.equal(demosEnabled("production"),false);
  assert.equal(demosEnabled("development"),true);
+});
+
+test("email callback fallback does not falsely assert that signup failed or succeeded",()=>{
+ const fallback=authCallbackFallback("avaliar");
+ assert.equal(fallback,"/entrar?confirmacao=continuar&next=avaliar");
+ assert.equal(authCallbackFallback("https://other.example"),"/entrar?confirmacao=continuar");
+ assert.match(authCallbackNotice("continuar"),/entre com seu e-mail/);
+ assert.equal(authCallbackNotice("erro"),authCallbackNotice("continuar"));
+ assert.equal(authCallbackNotice("invalid"),undefined);
+ assert.equal(authCallbackFallback("avaliar",true),"/entrar?confirmacao=recuperacao");
+ assert.match(authCallbackNotice("recuperacao"),/Solicite um novo link/);
+ const route=read("apps/web/src/app/auth/callback/route.ts");
+ assert.match(route,/if\(!error&&data\.session\)/);
+ assert.match(route,/authCallbackFallback\(next\)/);
+ assert.match(route,/authCallbackFallback\(undefined,true\)/);
 });
